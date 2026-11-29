@@ -1002,16 +1002,10 @@ function verQRPromo(id, promo, desc, recompensaId){
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(44,42,30,.97);z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;';
     document.body.appendChild(modal);
   }
-  // Payload del QR: JSON con info del canjeo
-  const payload = JSON.stringify({
-    tipo:'promo',
-    recompensa_id: recompensaId,
-    cliente: cliActual.nombre,
-    cliente_id: cliActual.id,
-    codigo: cliActual.codigo,
-    promo: promo,
-    ts: new Date().toISOString()
-  });
+  // Payload del QR: corto y solo ASCII (qrcodejs cuenta mal los bytes UTF-8,
+  // así que emojis/acentos provocaban "code length overflow").
+  // El barista resuelve recompensa y cliente desde Supabase.
+  const payload = `PROMO:${parseInt(recompensaId,10)}:${parseInt(cliActual.id,10)}`;
   modal.innerHTML = `
     <div style="font-size:11px;color:#9A9880;letter-spacing:.1em;margin-bottom:6px;">CANJEAR RECOMPENSA</div>
     <div style="font-size:18px;font-weight:700;color:#F2EDE4;margin-bottom:4px;">${promo}</div>
@@ -1029,8 +1023,10 @@ function verQRPromo(id, promo, desc, recompensaId){
   // Generar QR con el payload
   setTimeout(()=>{
     const div = document.getElementById('promo-qr-canvas');
-    if(div && typeof QRCode !== 'undefined'){
-      div.innerHTML = '';
+    if(!div) return;
+    if(typeof QRCode === 'undefined'){showToast('No se pudo generar el QR',false);return;}
+    div.innerHTML = '';
+    try {
       new QRCode(div,{
         text: payload,
         width:200, height:200,
@@ -1038,6 +1034,9 @@ function verQRPromo(id, promo, desc, recompensaId){
         colorLight:'#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
+    } catch(e){
+      div.innerHTML = '';
+      showToast('No se pudo generar el QR',false);
     }
   },100);
 }
@@ -1702,30 +1701,53 @@ function abrirScannerPromo(){
     {fps:10, qrbox:{width:220,height:220}},
     async (decodedText) => {
       cerrarScanner();
-      try {
-        const data = JSON.parse(decodedText);
-        if(data.tipo !== 'promo'){showToast('QR inválido — no es una promo',false);return;}
-        await canjearPromoQR(data);
-      } catch(e){showToast('QR no reconocido',false);}
+      const data = parsePromoQR(decodedText);
+      if(!data){showToast('QR inválido — no es una promo',false);return;}
+      await canjearPromoQR(data);
     },
     ()=>{}
   ).catch(()=>{cerrarScanner();showToast('No se pudo acceder a la cámara',false);});
 }
 
+// Acepta el formato nuevo "PROMO:<recompensa_id>:<cliente_id>" y el JSON
+// antiguo {tipo:'promo', recompensa_id, cliente_id, ...}. Solo se usan los IDs.
+function parsePromoQR(text){
+  const t = String(text||'').trim();
+  const m = /^PROMO:(\d+):(\d+)$/i.exec(t);
+  if(m) return {recompensa_id: parseInt(m[1],10), cliente_id: parseInt(m[2],10)};
+  try {
+    const d = JSON.parse(t);
+    if(d && d.tipo === 'promo' && d.recompensa_id != null){
+      return {recompensa_id: parseInt(d.recompensa_id,10), cliente_id: d.cliente_id != null ? parseInt(d.cliente_id,10) : null};
+    }
+  } catch(e){}
+  return null;
+}
+
 async function canjearPromoQR(data){
   showLoader(true);
   try {
+    if(!data || !Number.isFinite(data.recompensa_id)){showToast('QR inválido',false);return;}
     // Verificar que la promo existe y no fue usada
     const {data:promo, error} = await sb.from('wallet_recompensas')
-      .select('*').eq('id',data.recompensa_id).eq('usado',false).single();
+      .select('*').eq('id',data.recompensa_id).eq('usado',false).maybeSingle();
     if(error||!promo){showToast('Promo ya canjeada o inválida',false);return;}
+    if(data.cliente_id != null && Number(promo.cliente_id) !== Number(data.cliente_id)){
+      showToast('QR inválido — la promo no corresponde al cliente',false);return;
+    }
 
-    // Marcar como canjeada
+    // Nombre del cliente desde la BD (no confiar en datos del QR)
+    const {data:cli} = await sb.from('wallet_clientes')
+      .select('nombre,codigo').eq('id', promo.cliente_id).maybeSingle();
+    const nombreCliente = cli ? cli.nombre : 'Cliente';
+
+    // Marcar como canjeada (solo si sigue sin usar)
     const folio = genFolio('cobro');
-    await sb.from('wallet_recompensas').update({
+    const {error:updErr} = await sb.from('wallet_recompensas').update({
       usado: true,
       fecha_uso: new Date().toISOString()
-    }).eq('id', promo.id);
+    }).eq('id', promo.id).eq('usado', false);
+    if(updErr) throw updErr;
 
     // Registrar en movimientos
     await sb.from('wallet_movimientos').insert({
@@ -1739,7 +1761,7 @@ async function canjearPromoQR(data){
     });
 
     // Mostrar confirmación al barista
-    mostrarConfirmacionPromo(data.cliente, promo.promo, promo.descripcion, folio, baristaActual.sucursal);
+    mostrarConfirmacionPromo(nombreCliente, promo.promo, promo.descripcion, folio, baristaActual.sucursal);
     cargarPromosCanjeasHoy();
   } catch(e){showToast('Error al canjear: '+e.message,false);}
   finally{showLoader(false);}
