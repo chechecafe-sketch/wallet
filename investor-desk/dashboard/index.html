@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<title>Investor Desk</title>
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#0b0f14;--panel:#121821;--panel2:#18202b;--line:#232d3a;--txt:#e6edf3;--mut:#8b98a8;
+  --red:#ff5a5f;--amb:#f5b942;--grn:#3ecf8e;--acc:#5aa9ff;--r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:17px;margin:0;letter-spacing:.3px}
+h1 b{color:var(--acc)}
+.sub{color:var(--mut);font-size:12px}
+.role{font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:4px 10px}
+nav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--mut);padding:6px 12px;border-radius:999px;font-size:13px}
+nav button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+main{padding:14px 14px 90px;max-width:980px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi .n{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12px}
+.kpi.red .n{color:var(--red)}.kpi.amb .n{color:var(--amb)}.kpi.grn .n{color:var(--grn)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 10px}
+.alert{border-left:3px solid var(--red);background:linear-gradient(90deg,rgba(255,90,95,.10),transparent);padding:10px 12px;border-radius:8px;margin:8px 0}
+.alert.amb{border-color:var(--amb);background:linear-gradient(90deg,rgba(245,185,66,.10),transparent)}
+.alert b{display:block}
+.alert span{color:var(--mut);font-size:13px}
+/* scanner */
+.scan{position:relative;overflow:hidden}
+.scan::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(180deg,transparent,rgba(90,169,255,.07),transparent);animation:sweep 4s linear infinite;pointer-events:none}
+@keyframes sweep{to{top:110%}}
+@media (prefers-reduced-motion:reduce){.scan::after{animation:none;display:none}}
+.rank{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rank:last-child{border:0}
+.rank .pos{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.bar{height:6px;background:var(--panel2);border-radius:4px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.score{font-variant-numeric:tabular-nums;font-weight:700}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.d-rojo{background:var(--red)}.d-amarillo{background:var(--amb)}.d-verde{background:var(--grn)}
+.t{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.t:last-child{border:0}
+.t .top{display:flex;justify-content:space-between;gap:8px}
+.t .who{font-weight:600}
+.t .meta{color:var(--mut);font-size:12px;white-space:nowrap}
+.t .sum{color:var(--mut);font-size:13px;margin-top:3px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:5px 10px;border-radius:8px;font-size:12px}
+.filters button.on{border-color:var(--acc);color:var(--acc)}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.sheet.open{display:block}
+.sheet .in{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.sheet .in{left:auto;top:0;width:560px;max-height:none;border-radius:0;border-left:1px solid var(--line)}}
+.x{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;width:32px;height:32px}
+.brief{white-space:pre-wrap;font-size:14px}
+.draft{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.draft.rec{border-color:var(--acc)}
+.draft .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.draft textarea{width:100%;min-height:170px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:14px/1.5 inherit}
+.sem{font-size:11px;padding:2px 8px;border-radius:999px}
+.sem.ok{background:rgba(62,207,142,.15);color:var(--grn)}
+.sem.ajustar{background:rgba(245,185,66,.15);color:var(--amb)}
+.sem.bloquear{background:rgba(255,90,95,.15);color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px}
+.btn.p{background:var(--acc);color:#04121f}
+.btn.s{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.find{font-size:12px;color:var(--amb);margin:4px 0 0;padding-left:16px}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.foot{color:var(--mut);font-size:11px;text-align:center;margin-top:20px}
+#login{max-width:360px;margin:60px auto;text-align:center}
+#login input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1>Investor <b>Desk</b></h1><div class="sub" id="asof">—</div></div>
+    <select class="role" id="role" aria-label="Rol" hidden>
+      <option value="owner">Luis (aprueba)</option>
+      <option value="assistant">Asistente (envía)</option>
+    </select>
+  </div>
+  <nav id="nav">
+    <button data-v="radar" class="on">Radar</button>
+    <button data-v="tickets">Tickets</button>
+    <button data-v="inversionistas">Inversionistas</button>
+    <button data-v="compromisos">Compromisos</button>
+    <button data-v="hoy">Hoy</button>
+  </nav>
+</header>
+<main id="app"><div class="empty">Cargando…</div></main>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+
+<script type="module">
+/* ── Config ──────────────────────────────────────────────────────────
+   Producción: window.ID_CONFIG = {supabaseUrl, supabaseAnonKey} en config.js
+   Demo/preview: window.DEMO_DATA embebido, o ./data/demo.json (no versionado). */
+const cfg = window.ID_CONFIG || null;
+let sb = null, me = { rol: 'owner', nombre: 'Demo' }, DATA = null, DEMO = !cfg;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const days = iso => iso ? Math.floor((Date.now() - new Date(iso)) / 864e5) : null;
+const ESTADO = {esperando_luis:'Esperando a Luis', aprobado_para_envio:'Aprobado · por enviar', esperando_inversionista:'Esperando inversionista', en_abogado:'Con abogado', cerrado:'Cerrado'};
+const VOZ = {A_conservador:'A · Conservador', B_relacional:'B · Relacional', C_resolutivo:'C · Resolutivo', acuse_neutro:'Acuse neutro'};
+
+async function boot(){
+  if (DEMO){
+    DATA = window.DEMO_DATA || await fetch('data/demo.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!DATA){ $('#app').innerHTML = '<div class="empty">Sin configuración ni datos de demo.</div>'; return; }
+    $('#role').hidden = false;
+    $('#role').onchange = e => { me.rol = e.target.value; render(); };
+    return render();
+  }
+  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { db: { schema: 'investor_desk' } });
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return loginView();
+  const { data: t } = await sb.from('team').select('*').eq('user_id', session.user.id).single();
+  if (!t){ $('#app').innerHTML = '<div class="empty">Tu cuenta no está dada de alta en el equipo.</div>'; return; }
+  me = t; await load(); render();
+}
+
+function loginView(){
+  $('#app').innerHTML = `<div id="login"><h2>Entrar</h2><p class="sub">Te mandamos un enlace a tu correo.</p>
+    <input id="em" type="email" placeholder="tu@correo.com" autocomplete="email"><button class="btn p" id="go">Enviar enlace</button><p class="sub" id="msg"></p></div>`;
+  $('#go').onclick = async () => {
+    const { error } = await sb.auth.signInWithOtp({ email: $('#em').value, options: { emailRedirectTo: location.href } });
+    $('#msg').textContent = error ? error.message : 'Revisa tu correo.';
+  };
+}
+
+async function load(){
+  const q = (t, o) => sb.from(t).select('*').order(o || 'created_at', { ascending: false });
+  const [inv, tk, fl, cm, dr, br, dg, sc] = await Promise.all([
+    q('investors'), q('tickets','updated_at'), q('risk_flags'), q('commitments'), q('drafts'), sb.from('briefs').select('*'),
+    sb.from('daily_digests').select('*').order('fecha', { ascending: false }).limit(1), sb.from('investor_scores').select('*').order('score', { ascending: false })
+  ]);
+  DATA = { asof: new Date().toISOString(), investors: inv.data, tickets: tk.data, flags: fl.data, commitments: cm.data,
+           drafts: dr.data, briefs: br.data, digest: dg.data?.[0]?.contenido, scores: sc.data, agenda: [] };
+}
+
+/* ── Vistas ──────────────────────────────────────────────────────── */
+let view = 'radar', filt = 'todos';
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b)); view = b.dataset.v; render();
+});
+const invName = id => DATA.investors.find(i => i.id === id)?.nombre || '—';
+const scoreColor = s => s >= 70 ? 'var(--red)' : s >= 35 ? 'var(--amb)' : 'var(--grn)';
+
+function render(){
+  $('#asof').textContent = (DEMO ? 'Vista previa · ' : '') + 'Corte: ' + new Date(DATA.asof).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) + ' · ' + (me.rol === 'owner' ? 'modo aprobación' : 'modo envío');
+  ({ radar, tickets, inversionistas, compromisos, hoy })[view]();
+}
+
+function radar(){
+  const T = DATA.tickets, open = T.filter(t => t.estado !== 'cerrado');
+  const rojos = open.filter(t => t.riesgo === 'rojo').length;
+  const espLuis = open.filter(t => t.estado === 'esperando_luis').length;
+  const venc = DATA.commitments.filter(c => !c.cumplido && c.fecha_compromiso && new Date(c.fecha_compromiso) <= new Date(Date.now() + 3 * 864e5)).length;
+  const porEnviar = open.filter(t => t.estado === 'aprobado_para_envio').length;
+  const alerts = (DATA.alertas || []).map(a => `<div class="alert ${a.nivel === 'amarillo' ? 'amb' : ''}"><b>${esc(a.titulo)}</b><span>${esc(a.detalle)}</span></div>`).join('');
+  const top = (DATA.scores || []).slice(0, 10);
+  const max = Math.max(100, ...top.map(s => s.score));
+  $('#app').innerHTML = `
+    <div class="grid">
+      <div class="kpi red"><div class="n">${rojos}</div><div class="l">Rojos abiertos</div></div>
+      <div class="kpi amb"><div class="n">${espLuis}</div><div class="l">Esperando tu respuesta</div></div>
+      <div class="kpi"><div class="n">${venc}</div><div class="l">Compromisos ≤ 72 h</div></div>
+      <div class="kpi grn"><div class="n">${porEnviar}</div><div class="l">Aprobados por enviar</div></div>
+    </div>
+    ${alerts ? `<div class="card"><h2>🚨 Alertas</h2>${alerts}</div>` : ''}
+    ${DATA.digest ? `<div class="card"><h2>Resumen del día</h2><div class="brief">${esc(DATA.digest)}</div></div>` : ''}
+    <div class="card scan"><h2>Radar · inversionistas que más riesgo y tiempo te cuestan</h2>
+      ${top.map((s, i) => `<div class="rank" data-inv="${s.id}"><div class="pos">${i + 1}</div>
+        <div><div><span class="dot d-${s.rojos ? 'rojo' : s.score >= 35 ? 'amarillo' : 'verde'}"></span>${esc(s.nombre)}</div>
+        <div class="tags">${s.rojos ? `<span class="tag">${s.rojos} rojo</span>` : ''}${s.sin_respuesta ? `<span class="tag">${s.sin_respuesta} sin respuesta</span>` : ''}${s.dias_max_espera ? `<span class="tag">${s.dias_max_espera} d esperando</span>` : ''}${s.reprogramaciones ? `<span class="tag">${s.reprogramaciones} reprog.</span>` : ''}</div>
+        <div class="bar"><i style="width:${(s.score / max) * 100}%;background:${scoreColor(s.score)}"></i></div></div>
+        <div class="score" style="color:${scoreColor(s.score)}">${s.score}</div></div>`).join('') || '<div class="empty">Sin datos</div>'}
+    </div>
+    <div class="foot">La puntuación suma rojos (×30), amarillos (×12), correos sin respuesta (×6), reprogramaciones (×8), días de espera (máx. 30) y estado legal o de liquidación.</div>`;
+  document.querySelectorAll('[data-inv]').forEach(r => r.onclick = () => { view = 'tickets'; filt = 'inv:' + r.dataset.inv; syncNav(); render(); });
+}
+function syncNav(){ document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.v === view)); }
+
+function ticketRow(t){
+  const d = days(t.ultimo_entrante_at);
+  return `<div class="t" data-t="${t.id}"><div class="top"><div class="who"><span class="dot d-${t.riesgo}"></span>${esc(invName(t.investor_id))}</div>
+    <div class="meta">${t.estado === 'esperando_luis' && d != null ? d + ' d sin resp.' : esc(ESTADO[t.estado])}</div></div>
+    <div class="sum">${esc(t.asunto)}</div><div class="tags"><span class="tag">${esc(t.tipo.replace('_', ' '))}</span><span class="tag">urgencia ${t.urgencia}</span>${t.entrantes_sin_respuesta ? `<span class="tag">${t.entrantes_sin_respuesta} correos sin contestar</span>` : ''}</div></div>`;
+}
+function tickets(){
+  const F = { todos: () => true, luis: t => t.estado === 'esperando_luis', enviar: t => t.estado === 'aprobado_para_envio', rojo: t => t.riesgo === 'rojo', amarillo: t => t.riesgo === 'amarillo' };
+  const fn = filt.startsWith('inv:') ? (t => t.investor_id === filt.slice(4)) : F[filt];
+  const rank = { rojo: 0, amarillo: 1, verde: 2 };
+  const list = DATA.tickets.filter(t => t.estado !== 'cerrado').filter(fn)
+    .sort((a, b) => rank[a.riesgo] - rank[b.riesgo] || b.urgencia - a.urgencia);
+  const lbl = { todos: 'Todos', luis: 'Esperando a Luis', enviar: 'Por enviar', rojo: 'Rojo', amarillo: 'Amarillo' };
+  $('#app').innerHTML = `<div class="filters">${Object.keys(lbl).map(k => `<button data-f="${k}" class="${filt === k ? 'on' : ''}">${lbl[k]}</button>`).join('')}</div>
+    <div class="card">${list.map(ticketRow).join('') || '<div class="empty">Nada por aquí 🎉</div>'}</div>`;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; render(); });
+  bindTickets();
+}
+function bindTickets(){ document.querySelectorAll('[data-t]').forEach(r => r.onclick = () => openTicket(+r.dataset.t)); }
+
+function inversionistas(){
+  const sc = Object.fromEntries((DATA.scores || []).map(s => [s.id, s]));
+  const list = [...DATA.investors].filter(i => i.estado !== 'no_inversionista').sort((a, b) => (sc[b.id]?.score || 0) - (sc[a.id]?.score || 0));
+  $('#app').innerHTML = `<div class="card">${list.map(i => `<div class="rank" data-inv="${i.id}"><div class="pos"><span class="dot d-${(sc[i.id]?.score || 0) >= 70 ? 'rojo' : (sc[i.id]?.score || 0) >= 35 ? 'amarillo' : 'verde'}"></span></div>
+    <div><div>${esc(i.nombre)}</div><div class="tags"><span class="tag">${esc(i.estado)}</span>${i.contrato ? `<span class="tag">${esc(i.contrato)}</span>` : ''}${i.notas ? `<span class="tag">${esc(i.notas)}</span>` : ''}</div></div>
+    <div class="score">${sc[i.id]?.score ?? 0}</div></div>`).join('')}</div>`;
+  document.querySelectorAll('[data-inv]').forEach(r => r.onclick = () => { view = 'tickets'; filt = 'inv:' + r.dataset.inv; syncNav(); render(); });
+}
+
+function compromisos(){
+  const list = DATA.commitments.filter(c => !c.cumplido).sort((a, b) => (a.fecha_compromiso || '9') .localeCompare(b.fecha_compromiso || '9'));
+  $('#app').innerHTML = `<div class="card"><h2>Lo que prometimos (y no se ha cumplido)</h2>${list.map(c => {
+    const late = c.fecha_compromiso && new Date(c.fecha_compromiso) < new Date();
+    return `<div class="t"><div class="top"><div class="who">${esc(invName(c.investor_id))}</div><div class="meta" style="color:${late ? 'var(--red)' : 'var(--mut)'}">${c.fecha_compromiso ? (late ? 'Vencido · ' : '') + esc(c.fecha_compromiso) : 'sin fecha'}</div></div>
+      <div class="sum">${esc(c.descripcion)}</div>${c.cita_textual ? `<div class="sum">“${esc(c.cita_textual)}”</div>` : ''}</div>`;
+  }).join('') || '<div class="empty">Sin compromisos pendientes</div>'}</div>`;
+}
+
+function hoy(){
+  const ag = DATA.agenda || [];
+  $('#app').innerHTML = `<div class="card"><h2>Reuniones con inversionistas</h2>${ag.map(a => `<div class="t"><div class="top"><div class="who">${esc(a.hora)} · ${esc(a.quien)}</div><div class="meta">${esc(a.medio || '')}</div></div><div class="sum">${esc(a.nota)}</div></div>`).join('') || '<div class="empty">Sin reuniones registradas</div>'}</div>`;
+}
+
+/* ── Detalle de ticket + flujo de aprobación ───────────────────────── */
+function openTicket(id){
+  const t = DATA.tickets.find(x => x.id === id);
+  const b = DATA.briefs.find(x => x.ticket_id === id);
+  const fl = DATA.flags.filter(f => f.ticket_id === id);
+  const dr = DATA.drafts.filter(d => d.ticket_id === id && d.estado !== 'descartado');
+  const owner = me.rol === 'owner';
+  $('#sheetIn').innerHTML = `<button class="x" id="cl" aria-label="Cerrar">✕</button>
+    <div class="sub"><span class="dot d-${t.riesgo}"></span>${esc(t.riesgo.toUpperCase())} · ${esc(ESTADO[t.estado])}</div>
+    <h2 style="margin:6px 0 2px">${esc(invName(t.investor_id))}</h2><div class="sub">${esc(t.asunto)}</div>
+    ${t.gmail_url ? `<div class="btns"><a class="btn s" href="${esc(t.gmail_url)}" target="_blank" rel="noopener">Abrir hilo en Gmail ↗</a></div>` : ''}
+    ${fl.length ? `<div class="card"><h2>Vigía legal</h2>${fl.map(f => `<div class="alert ${f.nivel === 'amarillo' ? 'amb' : ''}"><b>${esc(f.categoria)}</b>${f.cita_textual ? `<span>“${esc(f.cita_textual)}”</span><br>` : ''}<span>${esc(f.por_que_importa || '')} ${f.accion ? '→ ' + esc(f.accion) : ''}</span></div>`).join('')}</div>` : ''}
+    ${b ? `<div class="card"><h2>Brief</h2><div class="brief">${esc(b.contenido)}</div>${b.recomendacion ? `<p><b>Recomendación del comité:</b> ${esc(b.recomendacion)}</p>` : ''}${b.decision_requerida ? `<p><b>Decisión que necesito de ti:</b> ${esc(b.decision_requerida)}</p>` : ''}</div>` : ''}
+    <div class="card"><h2>Propuestas del comité</h2>${dr.map(d => draftBox(d, t, owner)).join('') || '<div class="empty">Sin borradores todavía</div>'}</div>`;
+  $('#sheet').classList.add('open');
+  $('#cl').onclick = () => $('#sheet').classList.remove('open');
+  $('#sheet').onclick = e => { if (e.target.id === 'sheet') $('#sheet').classList.remove('open'); };
+  dr.forEach(d => bindDraft(d, t));
+}
+function draftBox(d, t, owner){
+  const editable = owner && d.estado === 'propuesto';
+  return `<div class="draft ${d.recomendado ? 'rec' : ''}" id="d${d.id}"><div class="h"><b>${esc(VOZ[d.voz])}${d.recomendado ? ' ★' : ''}</b><span class="sem ${d.semaforo_vigia}">vigía: ${esc(d.semaforo_vigia)}</span></div>
+    ${(d.hallazgos_vigia || []).map(h => `<p class="find">⚠ ${esc(h)}</p>`).join('')}
+    ${editable ? `<textarea>${esc(d.cuerpo)}</textarea>` : `<div class="brief">${esc(d.cuerpo)}</div>`}
+    <div class="btns">
+      ${owner && d.estado === 'propuesto' ? `<button class="btn p" data-a="aprobar" ${d.semaforo_vigia === 'bloquear' ? 'disabled title="Bloqueado por el vigía"' : ''}>Aprobar esta</button>` : ''}
+      ${d.estado === 'aprobado' ? `<button class="btn s" data-a="copiar">Copiar texto</button><button class="btn p" data-a="enviado">Marcar como enviado</button>` : ''}
+      ${d.estado === 'enviado' ? `<span class="sub">✓ Enviado ${d.enviado_at ? new Date(d.enviado_at).toLocaleString('es-MX') : ''}</span>` : ''}
+      ${!owner && d.estado === 'propuesto' ? `<span class="sub">Pendiente de aprobación de Luis</span>` : ''}
+    </div></div>`;
+}
+function bindDraft(d, t){
+  const box = document.getElementById('d' + d.id); if (!box) return;
+  box.querySelectorAll('[data-a]').forEach(btn => btn.onclick = async () => {
+    const a = btn.dataset.a;
+    if (a === 'copiar'){ await navigator.clipboard.writeText(d.cuerpo); btn.textContent = 'Copiado ✓'; return; }
+    if (a === 'aprobar'){
+      const txt = box.querySelector('textarea')?.value ?? d.cuerpo;
+      if (!confirm('¿Aprobar esta respuesta para que se envíe tal cual?')) return;
+      if (DEMO){ d.cuerpo = txt; d.estado = 'aprobado'; t.estado = 'aprobado_para_envio'; }
+      else { const { error } = await sb.from('drafts').update({ cuerpo: txt, estado: 'aprobado' }).eq('id', d.id); if (error) return alert(error.message); await load(); }
+    }
+    if (a === 'enviado'){
+      if (!confirm('Confirma que ya lo enviaste desde Gmail, en el mismo hilo.')) return;
+      if (DEMO){ d.estado = 'enviado'; d.enviado_at = new Date().toISOString(); t.estado = 'esperando_inversionista'; }
+      else { const { error } = await sb.from('drafts').update({ estado: 'enviado' }).eq('id', d.id); if (error) return alert(error.message); await load(); }
+    }
+    openTicket(t.id); render();
+  });
+}
+
+boot();
+if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
