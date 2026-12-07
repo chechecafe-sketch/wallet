@@ -99,6 +99,7 @@ main{padding:14px 14px 90px;max-width:980px;margin:0 auto}
   </div>
   <nav id="nav">
     <button data-v="radar" class="on">Radar</button>
+    <button data-v="pendientes">Pendientes</button>
     <button data-v="tickets">Tickets</button>
     <button data-v="inversionistas">Inversionistas</button>
     <button data-v="compromisos">Compromisos</button>
@@ -148,12 +149,13 @@ function loginView(){
 
 async function load(){
   const q = (t, o) => sb.from(t).select('*').order(o || 'created_at', { ascending: false });
-  const [inv, tk, fl, cm, dr, br, dg, sc] = await Promise.all([
+  const [inv, tk, fl, cm, dr, br, dg, sc, ac] = await Promise.all([
     q('investors'), q('tickets','updated_at'), q('risk_flags'), q('commitments'), q('drafts'), sb.from('briefs').select('*'),
-    sb.from('daily_digests').select('*').order('fecha', { ascending: false }).limit(1), sb.from('investor_scores').select('*').order('score', { ascending: false })
+    sb.from('daily_digests').select('*').order('fecha', { ascending: false }).limit(1), sb.from('investor_scores').select('*').order('score', { ascending: false }),
+    sb.from('actividades').select('*').order('fecha_limite', { ascending: true, nullsFirst: false })
   ]);
   DATA = { asof: new Date().toISOString(), investors: inv.data, tickets: tk.data, flags: fl.data, commitments: cm.data,
-           drafts: dr.data, briefs: br.data, digest: dg.data?.[0]?.contenido, scores: sc.data, agenda: [] };
+           drafts: dr.data, briefs: br.data, digest: dg.data?.[0]?.contenido, scores: sc.data, actividades: ac.data, agenda: [] };
 }
 
 /* ── Vistas ──────────────────────────────────────────────────────── */
@@ -166,7 +168,7 @@ const scoreColor = s => s >= 70 ? 'var(--red)' : s >= 35 ? 'var(--amb)' : 'var(-
 
 function render(){
   $('#asof').textContent = (DEMO ? 'Vista previa · ' : '') + 'Corte: ' + new Date(DATA.asof).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) + ' · ' + (me.rol === 'owner' ? 'modo aprobación' : 'modo envío');
-  ({ radar, tickets, inversionistas, compromisos, hoy })[view]();
+  ({ radar, pendientes, tickets, inversionistas, compromisos, hoy })[view]();
 }
 
 function radar(){
@@ -186,6 +188,7 @@ function radar(){
       <div class="kpi grn"><div class="n">${porEnviar}</div><div class="l">Aprobados por enviar</div></div>
     </div>
     ${alerts ? `<div class="card"><h2>🚨 Alertas</h2>${alerts}</div>` : ''}
+    ${(DATA.actividades || []).filter(a => a.estado !== 'hecho' && a.prioridad === 'alta').length ? `<div class="card"><h2>✅ Pendientes prioritarios</h2>${(DATA.actividades || []).filter(a => a.estado !== 'hecho' && a.prioridad === 'alta').sort((a, b) => (a.fecha_limite || '9').localeCompare(b.fecha_limite || '9')).slice(0, 5).map(a => `<div class="t" data-ac="${a.id}"><div class="top"><div class="who">${esc(a.titulo)}</div><div class="meta">${esc(fmtF(a.fecha_limite))}</div></div><div class="tags"><span class="tag">${esc(a.responsable)}</span></div></div>`).join('')}</div>` : ''}
     ${DATA.digest ? `<div class="card"><h2>Resumen del día</h2><div class="brief">${esc(DATA.digest)}</div></div>` : ''}
     <div class="card scan"><h2>Radar · inversionistas que más riesgo y tiempo te cuestan</h2>
       ${top.map((s, i) => `<div class="rank" data-inv="${s.id}"><div class="pos">${i + 1}</div>
@@ -196,6 +199,7 @@ function radar(){
     </div>
     <div class="foot">La puntuación suma rojos (×30), amarillos (×12), correos sin respuesta (×6), reprogramaciones (×8), días de espera (máx. 30) y estado legal o de liquidación.</div>`;
   document.querySelectorAll('[data-inv]').forEach(r => r.onclick = () => { view = 'tickets'; filt = 'inv:' + r.dataset.inv; syncNav(); render(); });
+  document.querySelectorAll('[data-ac]').forEach(r => r.onclick = () => openActividad(+r.dataset.ac));
 }
 function syncNav(){ document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.v === view)); }
 
@@ -240,6 +244,57 @@ function compromisos(){
 function hoy(){
   const ag = DATA.agenda || [];
   $('#app').innerHTML = `<div class="card"><h2>Reuniones con inversionistas</h2>${ag.map(a => `<div class="t"><div class="top"><div class="who">${esc(a.hora)} · ${esc(a.quien)}</div><div class="meta">${esc(a.medio || '')}</div></div><div class="sum">${esc(a.nota)}</div></div>`).join('') || '<div class="empty">Sin reuniones registradas</div>'}</div>`;
+}
+
+
+/* ── Pendientes con brief ──────────────────────────────────────────── */
+const AREA = {inversionistas:'Inversionistas', legal:'Legal', activos:'Activos', operacion:'Operación', sistema:'Sistema'};
+const EST = {pendiente:'Pendiente', en_curso:'En curso', esperando:'Esperando a otros', hecho:'Hecho'};
+const PRI = {alta:'rojo', media:'amarillo', baja:'verde'};
+let pfil = 'abiertos';
+function fmtF(d){ if (!d) return 'sin fecha'; const t0 = new Date(); t0.setHours(0,0,0,0); const dd = Math.round((new Date(d + 'T00:00:00') - t0) / 864e5);
+  const f = new Date(d + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+  return dd < 0 ? `vencido · ${f}` : dd === 0 ? `hoy · ${f}` : dd === 1 ? `mañana · ${f}` : f; }
+function pendientes(){
+  const A = DATA.actividades || [];
+  const resp = [...new Set(A.map(a => a.responsable))];
+  const F = { abiertos: a => a.estado !== 'hecho', mios: a => a.estado !== 'hecho' && a.responsable === (me.rol === 'owner' ? 'Luis' : me.nombre), hecho: a => a.estado === 'hecho' };
+  const pr = { alta: 0, media: 1, baja: 2 };
+  const list = A.filter(F[pfil] || (a => a.estado !== 'hecho' && a.responsable === pfil))
+    .sort((a, b) => (a.fecha_limite || '9').localeCompare(b.fecha_limite || '9') || pr[a.prioridad] - pr[b.prioridad]);
+  const lbl = { abiertos: 'Abiertos', mios: me.rol === 'owner' ? 'Míos' : 'Míos', hecho: 'Hechos' };
+  $('#app').innerHTML = `<div class="filters">${Object.keys(lbl).map(k => `<button data-pf="${k}" class="${pfil === k ? 'on' : ''}">${lbl[k]}</button>`).join('')}
+      ${resp.filter(r => r !== 'Luis').map(r => `<button data-pf="${esc(r)}" class="${pfil === r ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
+    <div class="card">${list.map(a => {
+      const late = a.fecha_limite && new Date(a.fecha_limite + 'T23:59:59') < new Date() && a.estado !== 'hecho';
+      return `<div class="t" data-ac="${a.id}"><div class="top"><div class="who"><span class="dot d-${PRI[a.prioridad]}"></span>${esc(a.titulo)}</div>
+        <div class="meta" style="${late ? 'color:var(--red)' : ''}">${esc(fmtF(a.fecha_limite))}</div></div>
+        <div class="sum">${esc(a.por_que || '')}</div>
+        <div class="tags"><span class="tag">${esc(a.responsable)}</span><span class="tag">${esc(AREA[a.area])}</span><span class="tag">${esc(EST[a.estado])}</span>${a.pasos?.length ? `<span class="tag">${a.pasos.length} pasos</span>` : ''}</div></div>`;
+    }).join('') || '<div class="empty">Nada pendiente 🎉</div>'}</div>`;
+  document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { pfil = b.dataset.pf; render(); });
+  document.querySelectorAll('[data-ac]').forEach(r => r.onclick = () => openActividad(+r.dataset.ac));
+}
+function openActividad(id){
+  const a = DATA.actividades.find(x => x.id === id);
+  $('#sheetIn').innerHTML = `<button class="x" id="cl" aria-label="Cerrar">✕</button>
+    <div class="sub"><span class="dot d-${PRI[a.prioridad]}"></span>Prioridad ${esc(a.prioridad)} · ${esc(AREA[a.area])} · ${esc(fmtF(a.fecha_limite))}</div>
+    <h2 style="margin:6px 0 2px">${esc(a.titulo)}</h2><div class="sub">Responsable: <b>${esc(a.responsable)}</b> · ${esc(EST[a.estado])}</div>
+    ${a.por_que ? `<div class="card"><h2>Por qué importa</h2><div class="brief">${esc(a.por_que)}</div></div>` : ''}
+    ${a.contexto ? `<div class="card"><h2>Contexto</h2><div class="brief">${esc(a.contexto)}</div></div>` : ''}
+    ${a.pasos?.length ? `<div class="card"><h2>Pasos</h2>${a.pasos.map((p, i) => `<label style="display:flex;gap:10px;padding:6px 0;align-items:flex-start"><input type="checkbox" data-step="${i}" ${(a.hechos || []).includes(i) ? 'checked' : ''} style="margin-top:4px"><span>${esc(p)}</span></label>`).join('')}</div>` : ''}
+    ${a.no_hacer ? `<div class="alert"><b>No hacer</b><span>${esc(a.no_hacer)}</span></div>` : ''}
+    ${(a.links || []).length ? `<div class="btns">${a.links.map(l => `<a class="btn s" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div>` : ''}
+    <div class="btns" style="margin-top:14px">${Object.keys(EST).filter(k => k !== a.estado).map(k => `<button class="btn ${k === 'hecho' ? 'p' : 's'}" data-est="${k}">${k === 'hecho' ? '✓ Marcar hecho' : 'Mover a: ' + esc(EST[k])}</button>`).join('')}</div>`;
+  $('#sheet').classList.add('open');
+  $('#cl').onclick = () => $('#sheet').classList.remove('open');
+  $('#sheet').onclick = e => { if (e.target.id === 'sheet') $('#sheet').classList.remove('open'); };
+  document.querySelectorAll('[data-step]').forEach(c => c.onchange = () => { a.hechos = a.hechos || []; const i = +c.dataset.step;
+    a.hechos = c.checked ? [...new Set([...a.hechos, i])] : a.hechos.filter(x => x !== i); });
+  document.querySelectorAll('[data-est]').forEach(b => b.onclick = async () => {
+    if (!DEMO){ const { error } = await sb.from('actividades').update({ estado: b.dataset.est, updated_at: new Date().toISOString() }).eq('id', a.id); if (error) return alert(error.message); }
+    a.estado = b.dataset.est; $('#sheet').classList.remove('open'); render();
+  });
 }
 
 /* ── Detalle de ticket + flujo de aprobación ───────────────────────── */
