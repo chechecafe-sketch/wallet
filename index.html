@@ -112,6 +112,17 @@ html,body{height:100%;background:var(--beige);font-family:system-ui,-apple-syste
 .qr-wrap{background:var(--dark);border-radius:16px;padding:20px;margin-bottom:12px;text-align:center;}
 .success-circle{width:72px;height:72px;border-radius:50%;background:var(--green2);border:3px solid var(--green3);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
 .scroll-area{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;}
+
+/* Pop-ups de notificación dentro de la app */
+#popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px;}
+#popup-overlay.on{display:flex;animation:popFade .2s ease;}
+.popup-card{background:#2C2A1E;color:#F2EDE4;border-radius:20px;padding:26px 22px 20px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);border-top:4px solid #C9A84C;animation:popUp .25s ease;}
+.popup-card .p-ico{font-size:44px;line-height:1;margin-bottom:10px;}
+.popup-card .p-tit{font-size:17px;font-weight:700;margin-bottom:6px;}
+.popup-card .p-msg{font-size:13px;color:#C9C4B0;line-height:1.45;margin-bottom:16px;}
+.popup-card button{background:#C9A84C;color:#2C2A1E;border:0;border-radius:20px;padding:10px 28px;font-weight:700;font-size:13px;cursor:pointer;}
+@keyframes popFade{from{opacity:0}to{opacity:1}}
+@keyframes popUp{from{transform:translateY(20px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1341,7 +1352,9 @@ function cerrarConfirmacionCarga(){
 async function refrescarSaldoCliente(){
   const {data} = await sb.from('wallet_clientes').select('*').eq('id',cliActual.id).single();
   if(data){
+    const estadoPrevio = {...cliActual};
     cliActual = data;
+    detectarCambios(estadoPrevio, data);
     if(document.getElementById('saldo-display'))
       document.getElementById('saldo-display').textContent = fmt(data.saldo);
     renderPuntos();
@@ -1864,6 +1877,7 @@ function detenerRefreshOps(){
 // REFRESH AUTOMÁTICO DE SALDO
 // ══════════════════════════════════════════
 let refreshInterval = null;
+let tickAvisos = 0;
 
 function iniciarRefresh(){
   if(refreshInterval) clearInterval(refreshInterval);
@@ -1872,7 +1886,10 @@ function iniciarRefresh(){
     const {data} = await sb.from('wallet_clientes').select('saldo,puntos,puntos_totales,nivel,cafe_hoy,plan').eq('id',cliActual.id).single();
     if(data){
       const saldoAnterior = cliActual.saldo;
+      const estadoPrevio = {...cliActual};
       cliActual = {...cliActual, ...data};
+      detectarCambios(estadoPrevio, cliActual);
+      if((++tickAvisos)%5===0) revisarAvisosNuevos();
       // Actualizar UI solo si cambió algo
       if(document.getElementById('saldo-display'))
         document.getElementById('saldo-display').textContent = fmt(data.saldo);
@@ -1888,6 +1905,88 @@ function iniciarRefresh(){
 
 function detenerRefresh(){
   if(refreshInterval){ clearInterval(refreshInterval); refreshInterval=null; }
+}
+
+// ══════════════════════════════════════════
+// POP-UPS DE NOTIFICACIÓN EN LA APP
+// ══════════════════════════════════════════
+const popupQueue=[];
+let popupAbierto=false;
+
+// Uso: notificarPopup('🎉','Título','Mensaje')
+function notificarPopup(icono,titulo,mensaje){
+  popupQueue.push({icono,titulo,mensaje});
+  if(!popupAbierto) mostrarSiguientePopup();
+}
+
+function mostrarSiguientePopup(){
+  const n=popupQueue.shift();
+  if(!n){popupAbierto=false;return;}
+  popupAbierto=true;
+  let ov=document.getElementById('popup-overlay');
+  if(!ov){
+    ov=document.createElement('div');
+    ov.id='popup-overlay';
+    ov.innerHTML='<div class="popup-card"><div class="p-ico"></div><div class="p-tit"></div><div class="p-msg"></div><button type="button">Entendido</button></div>';
+    ov.querySelector('button').onclick=cerrarPopup;
+    ov.addEventListener('click',e=>{if(e.target===ov)cerrarPopup();});
+    document.body.appendChild(ov);
+  }
+  ov.querySelector('.p-ico').textContent=n.icono;
+  ov.querySelector('.p-tit').textContent=n.titulo;
+  ov.querySelector('.p-msg').textContent=n.mensaje;
+  ov.classList.add('on');
+  if(navigator.vibrate) try{navigator.vibrate(60);}catch(e){}
+}
+
+function cerrarPopup(){
+  const ov=document.getElementById('popup-overlay');
+  if(ov) ov.classList.remove('on');
+  setTimeout(mostrarSiguientePopup,250);
+}
+
+// Compara el estado anterior del cliente con el nuevo y avisa de lo relevante
+function detectarCambios(prev,next){
+  if(!prev||!next) return;
+  const ptsPrev=prev.puntos_totales||0, ptsNext=next.puntos_totales||0;
+  const ganados=ptsNext-ptsPrev;
+  if(ganados>0){
+    notificarPopup('⭐','¡Sumaste puntos!','Ganaste +'+ganados+' puntos. Llevas '+ptsNext+' puntos acumulados.');
+    if((next.puntos||0)<(prev.puntos||0)+ganados && ptsPrev>0){
+      notificarPopup('🎁','¡Recompensa desbloqueada!','Ya tienes una recompensa lista para canjear en tu cuenta.');
+    }
+  }
+  const nivPrev=getNivel(ptsPrev), nivNext=getNivel(ptsNext);
+  if(nivNext.nombre!==nivPrev.nombre && ptsNext>ptsPrev){
+    notificarPopup(nivNext.badge,'¡Subiste de categoría!','Ahora eres '+nivNext.nombre+'. Disfruta tus nuevos beneficios (x'+nivNext.multi+' en puntos).');
+  }
+  const sPrev=parseFloat(prev.saldo)||0, sNext=parseFloat(next.saldo)||0;
+  if(sNext>sPrev){
+    notificarPopup('💰','Saldo actualizado','Se abonaron '+fmt(sNext-sPrev)+' a tu monedero. Saldo: '+fmt(sNext)+'.');
+  }
+  if(next.plan && next.plan!==prev.plan && PLANES[next.plan]){
+    notificarPopup('☕','¡Plan activado!','Tu '+PLANES[next.plan].nombre+' ya está activo.');
+  }
+  if(prev.cafe_hoy===false && next.cafe_hoy===true){
+    notificarPopup('☕','Café del día canjeado','Disfruta tu café de hoy.');
+  }
+}
+
+// Avisos generales del café (tabla wallet_notificaciones), sin repetir los ya vistos
+async function revisarAvisosNuevos(){
+  if(!cliActual) return;
+  const key='cc_avisos_vistos_'+cliActual.id;
+  let vistos=null;
+  try{vistos=JSON.parse(localStorage.getItem(key));}catch(e){}
+  const notifs=await getNotifsDB();
+  const ids=notifs.map(n=>n.id);
+  if(!vistos){ localStorage.setItem(key,JSON.stringify(ids)); return; } // primera vez: no inundar
+  const nuevas=notifs.filter(n=>!vistos.includes(n.id)).reverse();
+  nuevas.forEach(n=>notificarPopup(n.tipo==='promo'?'🎟️':'📢',n.titulo,n.mensaje+(n.cupon?' · Cupón: '+n.cupon:'')));
+  if(nuevas.length){
+    localStorage.setItem(key,JSON.stringify(ids));
+    if(typeof renderNotifsCli==='function') renderNotifsCli();
+  }
 }
 
 // Service Worker
