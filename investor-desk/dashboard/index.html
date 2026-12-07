@@ -132,7 +132,7 @@ async function boot(){
   sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { db: { schema: 'investor_desk' } });
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return loginView();
-  const { data: t } = await sb.from('team').select('*').eq('user_id', session.user.id).single();
+  const { data: t } = await sb.from('team').select('*').eq('email', session.user.email.toLowerCase()).single();
   if (!t){ $('#app').innerHTML = '<div class="empty">Tu cuenta no está dada de alta en el equipo.</div>'; return; }
   me = t; await load(); render();
 }

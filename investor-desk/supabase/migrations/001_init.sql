@@ -5,16 +5,23 @@ set search_path = investor_desk, public;
 
 -- ── Usuarios del dashboard ──────────────────────────────────────────────
 -- rol 'owner' = Luis (aprueba). rol 'assistant' = asistente (envía lo aprobado).
+-- Se da de alta por correo: la persona solo tiene que entrar con el enlace mágico.
 create table if not exists team (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  email text not null unique,
+  email text primary key check (email = lower(email)),
   nombre text not null,
   rol text not null check (rol in ('owner','assistant'))
 );
 
 create or replace function investor_desk.my_role() returns text
 language sql stable security definer set search_path = investor_desk as
-$$ select rol from team where user_id = auth.uid() $$;
+$$ select rol from team where email = lower(auth.jwt() ->> 'email') $$;
+
+-- Equipo inicial: Luis aprueba; Fernanda y Victoria envían lo aprobado.
+insert into team(email, nombre, rol) values
+  ('luiscgarinian@gmail.com','Luis','owner'),
+  ('mfernandahughes@gmail.com','Fernanda','assistant'),
+  ('saiv1221hughes@gmail.com','Victoria','assistant')
+on conflict (email) do nothing;
 
 -- ── Inversionistas ──────────────────────────────────────────────────────
 create table if not exists investors (
