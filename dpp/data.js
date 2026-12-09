@@ -192,7 +192,7 @@
      ========================================================= */
   const RULES = [
     {
-      id: 'r1', nombre: 'Muro divisorio (2 caras)', icono: '🧱',
+      id: 'r1', nombre: 'Muro divisorio (2 caras)', icono: 'wall',
       desc: 'Bastidor de poste 6.35 cm cal. 26 a cada 61 cm, panel en ambas caras, altura típica 2.44–3.05 m.',
       merma: 5, caras: 2,
       items: [
@@ -208,7 +208,7 @@
       ]
     },
     {
-      id: 'r2', nombre: 'Muro una cara / recubrimiento', icono: '🪵',
+      id: 'r2', nombre: 'Muro una cara / recubrimiento', icono: 'panel',
       desc: 'Forro de muro existente o muro de una sola cara con poste 4.10 cm cal. 26.',
       merma: 5, caras: 1,
       items: [
@@ -224,7 +224,7 @@
       ]
     },
     {
-      id: 'r3', nombre: 'Plafón corrido de tablaroca', icono: '⬜',
+      id: 'r3', nombre: 'Plafón corrido de tablaroca', icono: 'ceiling',
       desc: 'Canaleta de carga a cada 1.22 m, canal listón a cada 61 cm, colgantes de alambre a cada 1.22 m.',
       merma: 7, caras: 1,
       items: [
@@ -242,7 +242,7 @@
       ]
     },
     {
-      id: 'r4', nombre: 'Plafón reticular 61x61 (Armstrong)', icono: '🔲',
+      id: 'r4', nombre: 'Plafón reticular 61x61 (Armstrong)', icono: 'grid',
       desc: 'Suspensión Prelude 15/16": tee principal a 1.22 m, tees secundarias de 1.22 y 0.61 m.',
       merma: 3, caras: 1,
       items: [
@@ -257,7 +257,7 @@
       ]
     },
     {
-      id: 'r5', nombre: 'Fachada / muro exterior PermaBase', icono: '🏢',
+      id: 'r5', nombre: 'Fachada / muro exterior PermaBase', icono: 'building',
       desc: 'Poste fachada cal. 20 a cada 40.6 cm, Tyvek, PermaBase, malla y Base Max.',
       merma: 7, caras: 1,
       items: [

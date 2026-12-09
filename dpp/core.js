@@ -34,6 +34,8 @@ const DB = {
     try { this.data = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { this.data = null; }
     if (!this.data || !this.data.products) { this.data = buildSeed(true); this.save(); }
     COLS.forEach(c => { if (!Array.isArray(this.data[c])) this.data[c] = []; });
+    const oldIc = { '🧱': 'wall', '🪵': 'panel', '⬜': 'ceiling', '🔲': 'grid', '🏢': 'building', '📐': 'ruler' };
+    this.data.rules.forEach(r => { if (oldIc[r.icono]) r.icono = oldIc[r.icono]; });
     const def = window.DPP_SEED.settings, s = this.data.settings[0];
     if (!s) this.data.settings.push(clone(def)); else Object.keys(def).forEach(k => { if (s[k] === undefined) s[k] = clone(def[k]); });
   },

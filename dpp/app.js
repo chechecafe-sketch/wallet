@@ -81,17 +81,17 @@ function myClients() {
 
 /* ---------- Render principal ---------- */
 const NAV = [
-  { h: 'inicio', ic: '🏠', t: 'Inicio', roles: ['admin', 'ejecutivo', 'cliente'] },
-  { h: 'cotizar', ic: '⚡', t: 'Cotizar', roles: ['admin', 'ejecutivo'] },
-  { h: 'cotizar', ic: '🛒', t: 'Pedir cotización', roles: ['cliente'] },
-  { h: 'cotizaciones', ic: '📋', t: 'Cotizaciones', roles: ['admin', 'ejecutivo', 'cliente'] },
-  { h: 'cierres', ic: '🔥', t: 'Cierres', roles: ['admin', 'ejecutivo'] },
-  { h: 'clientes', ic: '👥', t: 'Clientes', roles: ['admin', 'ejecutivo'] },
-  { h: 'mapa', ic: '🗺️', t: 'Mapa', roles: ['admin', 'ejecutivo'] },
-  { h: 'rutas', ic: '🚚', t: 'Rutas', roles: ['admin', 'ejecutivo'] },
-  { h: 'calculadora', ic: '🧮', t: 'Calculadora', roles: ['admin', 'ejecutivo', 'cliente'] },
-  { h: 'catalogo', ic: '📦', t: 'Catálogo', roles: ['admin', 'ejecutivo', 'cliente'] },
-  { h: 'admin', ic: '⚙️', t: 'Admin', roles: ['admin'] }
+  { h: 'inicio', ic: '<i class="ico i-home"></i>', t: 'Inicio', roles: ['admin', 'ejecutivo', 'cliente'] },
+  { h: 'cotizar', ic: '<i class="ico i-bolt"></i>', t: 'Cotizar', roles: ['admin', 'ejecutivo'] },
+  { h: 'cotizar', ic: '<i class="ico i-cart"></i>', t: 'Pedir cotización', roles: ['cliente'] },
+  { h: 'cotizaciones', ic: '<i class="ico i-clipboard"></i>', t: 'Cotizaciones', roles: ['admin', 'ejecutivo', 'cliente'] },
+  { h: 'cierres', ic: '<i class="ico i-trend"></i>', t: 'Cierres', roles: ['admin', 'ejecutivo'] },
+  { h: 'clientes', ic: '<i class="ico i-users"></i>', t: 'Clientes', roles: ['admin', 'ejecutivo'] },
+  { h: 'mapa', ic: '<i class="ico i-map"></i>', t: 'Mapa', roles: ['admin', 'ejecutivo'] },
+  { h: 'rutas', ic: '<i class="ico i-truck"></i>', t: 'Rutas', roles: ['admin', 'ejecutivo'] },
+  { h: 'calculadora', ic: '<i class="ico i-calc"></i>', t: 'Calculadora', roles: ['admin', 'ejecutivo', 'cliente'] },
+  { h: 'catalogo', ic: '<i class="ico i-box"></i>', t: 'Catálogo', roles: ['admin', 'ejecutivo', 'cliente'] },
+  { h: 'admin', ic: '<i class="ico i-sliders"></i>', t: 'Admin', roles: ['admin'] }
 ];
 const VIEWS = {};
 function render() {
@@ -115,8 +115,8 @@ function render() {
       <img class="logo-pr" src="/dpp/assets/panel-rey.png" alt="Panel Rey">
       <div class="user"><b>${esc(S.user.nombre)}</b>${{ admin: 'Administrador', ejecutivo: 'Ejecutivo de ventas', cliente: 'Cliente' }[S.user.rol]}</div>
       <button class="iconbtn" data-a="fontToggle" title="Letra más grande">A+</button>
-      ${DB.supa ? '<button class="iconbtn" data-a="syncNow" title="Sincronizar">🔄</button>' : ''}
-      <button class="iconbtn" data-a="logout" title="Salir">🚪</button>
+      ${DB.supa ? '<button class="iconbtn" data-a="syncNow" title="Sincronizar"><i class="ico i-sync"></i></button>' : ''}
+      <button class="iconbtn" data-a="logout" title="Salir"><i class="ico i-logout"></i></button>
     </header>
     <div class="shell">
       <nav class="sidenav">${navHtml()}</nav>
@@ -151,7 +151,7 @@ function viewLogin() {
       <label class="f">¿A qué te dedicas?<select id="rg-ind">${inds}</select></label>
       <label class="f">Dirección de obra o negocio<input id="rg-dir" type="text" autocomplete="street-address"></label>
       <label class="f">Zona<select id="rg-zona">${zonas}</select></label>
-      <button class="btn sec block" data-a="rgUbicar">📍 Usar mi ubicación</button>
+      <button class="btn sec block" data-a="rgUbicar"><i class="ico i-pin"></i> Usar mi ubicación</button>
       <p id="rg-geo" class="small muted"></p>
       <label class="f">Crea un NIP de 4 números<input id="rg-pin" type="password" inputmode="numeric" maxlength="6"></label>
       <button class="btn xl block verde" data-a="registrar">Registrarme</button>
@@ -197,7 +197,7 @@ A.rgUbicar = () => {
     S.view.rgGeo = { lat: p.coords.latitude, lng: p.coords.longitude };
     const z = zoneFor(p.coords.latitude, p.coords.longitude);
     if (z) $('#rg-zona').value = z.id;
-    $('#rg-geo').textContent = '✅ Ubicación encontrada' + (z ? ': ' + z.nombre : '');
+    $('#rg-geo').textContent = 'Ubicación encontrada' + (z ? ': ' + z.nombre : '');
   }, () => { $('#rg-geo').textContent = 'No se pudo obtener la ubicación. Elige tu zona en la lista.'; }, { enableHighAccuracy: true, timeout: 10000 });
 };
 A.registrar = () => {
@@ -258,26 +258,26 @@ VIEWS.inicio = () => {
   const top = open.slice().sort((a, b) => quotePriority(b) - quotePriority(a)).slice(0, 6);
   const pct = meta ? Math.min(100, wonAmt / meta * 100) : 0;
   return `
-    <div class="row between"><h1>Buen día, ${esc(S.user.nombre.split(' ')[0])} 👋</h1><span class="muted">${fdate(today())}</span></div>
+    <div class="row between"><h1>Buen día, ${esc(S.user.nombre.split(' ')[0])}</h1><span class="muted">${fdate(today())}</span></div>
     <div class="grid g3" style="margin-bottom:16px">
-      <button class="btn xl" data-a="go" data-h="#/cotizar">⚡ Nueva cotización</button>
-      <button class="btn xl sec" data-a="go" data-h="#/calculadora">🧮 ¿Cuánto material?</button>
-      <button class="btn xl naranja" data-a="go" data-h="#/cierres">🔥 Cerrar ventas</button>
+      <button class="btn xl" data-a="go" data-h="#/cotizar"><i class="ico i-bolt"></i> Nueva cotización</button>
+      <button class="btn xl sec" data-a="go" data-h="#/calculadora"><i class="ico i-calc"></i> ¿Cuánto material?</button>
+      <button class="btn xl naranja" data-a="go" data-h="#/cierres"><i class="ico i-trend"></i> Cerrar ventas</button>
     </div>
     <div class="grid g4">
       <div class="kpi"><div class="l">Cotizaciones abiertas</div><div class="v">${open.length}</div><div class="small muted">${money0(open.reduce((a, q) => a + (q.total || 0), 0))}</div></div>
       <div class="kpi"><div class="l">Vendido este mes</div><div class="v">${money0(wonAmt)}</div>${meta ? `<div class="bar ${pct >= 80 ? 'verde' : pct >= 50 ? '' : 'naranja'}" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="small muted">${fmt(pct)}% de la meta ${money0(meta)}</div>` : ''}</div>
       <div class="kpi"><div class="l">Tasa de cierre (90 días)</div><div class="v">${fmt(rate)}%</div><div class="small muted">${closed90.length} cerradas</div></div>
-      <div class="kpi ${overdue.length ? 'alerta' : ''}"><div class="l">Seguimientos vencidos</div><div class="v">${overdue.length}</div><div class="small muted">${overdue.length ? '¡Hay que llamar hoy!' : 'Al día ✅'}</div></div>
+      <div class="kpi ${overdue.length ? 'alerta' : ''}"><div class="l">Seguimientos vencidos</div><div class="v">${overdue.length}</div><div class="small muted">${overdue.length ? '¡Hay que llamar hoy!' : 'Al día <i class="ico i-check"></i>'}</div></div>
     </div>
     <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>🎯 Lo primero de hoy</h2>${top.length ? top.map(quoteRow).join('') : '<div class="empty">Sin cotizaciones abiertas</div>'}</div>
+      <div class="card"><h2><i class="ico i-target"></i> Lo primero de hoy</h2>${top.length ? top.map(quoteRow).join('') : '<div class="empty">Sin cotizaciones abiertas</div>'}</div>
       <div>
-        <div class="card"><h2>🆕 Clientes nuevos por atender ${nuevos.length ? `<span class="badge rojo">${nuevos.length}</span>` : ''}</h2>
+        <div class="card"><h2><i class="ico i-userplus"></i> Clientes nuevos por atender ${nuevos.length ? `<span class="badge rojo">${nuevos.length}</span>` : ''}</h2>
           ${nuevos.length ? nuevos.map(c => `<div class="list-item warn"><div class="grow"><b>${esc(c.empresa || c.nombre)}</b><div class="small muted">${esc(c.nombre)} · ${esc(zoneName(c.zonaId))} · ${esc(userName(c.ejecutivoId))}</div></div>
-            <a class="btn sm wa" href="https://wa.me/${waPhone(c.tel)}" target="_blank">WhatsApp</a><button class="btn sm sec" data-a="go" data-h="#/cliente/${c.id}">Ver</button></div>`).join('') : '<div class="empty">Nadie esperando 👍</div>'}
+            <a class="btn sm wa" href="https://wa.me/${waPhone(c.tel)}" target="_blank">WhatsApp</a><button class="btn sm sec" data-a="go" data-h="#/cliente/${c.id}">Ver</button></div>`).join('') : '<div class="empty">Nadie esperando</div>'}
         </div>
-        <div class="card"><h2>😴 Clientes clave sin comprar (60+ días)</h2>
+        <div class="card"><h2><i class="ico i-clock"></i> Clientes clave sin comprar (60+ días)</h2>
           ${dormidos.length ? dormidos.map(c => `<div class="list-item"><span class="score A">${sc[c.id].score}</span><div class="grow"><b>${esc(c.empresa || c.nombre)}</b><div class="small muted">Última compra: ${sc[c.id].st.last ? fdate(sc[c.id].st.last) : 'nunca'}</div></div>
             <a class="btn sm wa" href="https://wa.me/${waPhone(c.tel)}?text=${encodeURIComponent('Hola ' + (c.nombre || '') + ', le saluda ' + S.user.nombre + ' de DPP. ¿Tiene alguna obra en puerta? Le preparo cotización hoy mismo.')}" target="_blank">Reactivar</a></div>`).join('') : '<div class="empty">Todos tus clientes clave están activos</div>'}
         </div>
@@ -289,15 +289,15 @@ function viewInicioCliente() {
   if (!c) { setTimeout(A.logout, 0); return ''; }
   const ex = DB.get('users', c.ejecutivoId) || {};
   const qs = myQuotes().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).slice(0, 5);
-  return `<h1>Hola, ${esc(c.nombre)} 👋</h1>
+  return `<h1>Hola, ${esc(c.nombre)}</h1>
     <div class="card"><h2>Tu ejecutivo DPP</h2>
       <div class="row"><span class="score B">${initials(ex.nombre)}</span><div class="grow"><b style="font-size:1.2em">${esc(ex.nombre || 'Por asignar')}</b><div class="muted">${esc(zoneName(c.zonaId))}</div></div></div>
-      <div class="row" style="margin-top:12px">${ex.tel ? `<a class="btn wa" href="https://wa.me/${waPhone(ex.tel)}" target="_blank">🟢 WhatsApp</a><a class="btn sec" href="tel:${digits(ex.tel)}">📞 Llamar</a>` : ''}</div>
+      <div class="row" style="margin-top:12px">${ex.tel ? `<a class="btn wa" href="https://wa.me/${waPhone(ex.tel)}" target="_blank"><i class="ico i-chat"></i> WhatsApp</a><a class="btn sec" href="tel:${digits(ex.tel)}"><i class="ico i-phone"></i> Llamar</a>` : ''}</div>
     </div>
     <div class="grid g3" style="margin:16px 0">
-      <button class="btn xl" data-a="go" data-h="#/cotizar">🛒 Pedir cotización</button>
-      <button class="btn xl sec" data-a="go" data-h="#/calculadora">🧮 Calcular material</button>
-      <button class="btn xl sec" data-a="go" data-h="#/catalogo">📦 Ver catálogo</button>
+      <button class="btn xl" data-a="go" data-h="#/cotizar"><i class="ico i-cart"></i> Pedir cotización</button>
+      <button class="btn xl sec" data-a="go" data-h="#/calculadora"><i class="ico i-calc"></i> Calcular material</button>
+      <button class="btn xl sec" data-a="go" data-h="#/catalogo"><i class="ico i-box"></i> Ver catálogo</button>
     </div>
     <div class="card"><h2>Mis cotizaciones</h2>${qs.length ? qs.map(quoteRow).join('') : '<div class="empty">Aún no tienes cotizaciones</div>'}</div>`;
 }
@@ -326,18 +326,18 @@ VIEWS.cotizar = (args) => {
   const chips = ['PR-REG12-48', 'PR-LIG12-48', 'PR-GRD12-48', 'PR-FRX58-48', 'PR-CEI12-48', 'PFR-POS63-26', 'PFR-CAN63-26', 'PFR-LIST-26', 'PFR-CCAR-22', 'TP-CS6X1', 'PR-CINTAPAP', 'PR-RMSTD']
     .map(bySku).filter(Boolean);
   const html = `
-    <div class="row between"><h1>${isClient() ? '🛒 Pedir cotización' : d.id ? '✏️ Cotización ' + esc(d.folio) : '⚡ Nueva cotización'}</h1>
-      <div class="row">${d.id || d.items.length ? '<button class="btn sm sec" data-a="cotNueva">➕ Empezar otra</button>' : ''}</div></div>
+    <div class="row between"><h1>${isClient() ? '<i class="ico i-cart"></i> Pedir cotización' : d.id ? '<i class="ico i-edit"></i> Cotización ' + esc(d.folio) : '<i class="ico i-bolt"></i> Nueva cotización'}</h1>
+      <div class="row">${d.id || d.items.length ? '<button class="btn sm sec" data-a="cotNueva"><i class="ico i-plus"></i> Empezar otra</button>' : ''}</div></div>
     <div class="cot">
       <div>
         ${isClient() ? '' : `<div class="card tight">
-          <div class="row"><div class="grow"><input id="cot-cli" type="search" list="dl-cli" placeholder="👤 Cliente: escribe nombre, empresa o teléfono" value="${c ? esc(cliLabel(c)) : ''}" data-i="cotCliente"></div>
+          <div class="row"><div class="grow"><input id="cot-cli" type="search" list="dl-cli" placeholder="Cliente: escribe nombre, empresa o teléfono" value="${c ? esc(cliLabel(c)) : ''}" data-i="cotCliente"></div>
             <button class="btn sec" data-a="cliNuevoRapido">+ Cliente</button></div>
           <datalist id="dl-cli">${clientes.map(x => `<option value="${esc(cliLabel(x))}">`).join('')}</datalist>
           <div id="cot-cliinfo" class="small" style="margin-top:8px">${cliInfo(c)}</div>
         </div>`}
         <div class="card tight" style="margin-top:12px">
-          <div class="search-big"><span class="ico">🔎</span>
+          <div class="search-big"><span class="sico"><i class="ico i-search"></i></span>
             <input id="q-search" type="search" autocomplete="off" placeholder='Ej.: "20 regular 1/2"  ·  "poste 6.35"  ·  "tornillo 1"' data-i="cotBuscar" autofocus></div>
           <div class="small muted" style="margin-top:6px">Escribe la cantidad al inicio y presiona <b>Enter</b> para agregar. Flechas ↑↓ para elegir.</div>
           <div id="q-results"></div>
@@ -347,8 +347,8 @@ VIEWS.cotizar = (args) => {
           <div class="tablewrap"><table class="t lineas"><thead><tr><th>Producto</th><th class="right">Cant.</th><th>Unidad</th><th class="right">Precio</th><th class="right">Importe</th><th></th></tr></thead>
             <tbody id="cot-lines"></tbody></table></div>
           <div class="row" style="margin-top:10px">
-            <button class="btn sm sec" data-a="go" data-h="#/calculadora">🧮 Calcular material de una obra</button>
-            ${d.items.length ? '<button class="btn sm sec" data-a="cotVaciar">🗑 Vaciar</button>' : ''}
+            <button class="btn sm sec" data-a="go" data-h="#/calculadora"><i class="ico i-calc"></i> Calcular material de una obra</button>
+            ${d.items.length ? '<button class="btn sm sec" data-a="cotVaciar"><i class="ico i-trash"></i> Vaciar</button>' : ''}
           </div>
         </div>
         <div class="card tight" style="margin-top:12px">
@@ -371,7 +371,7 @@ function cliInfo(c) {
 function renderLines() {
   const d = S.draft, tb = $('#cot-lines');
   if (!tb) return;
-  if (!d.items.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Agrega productos con el buscador ☝️</td></tr>`; return; }
+  if (!d.items.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Agrega productos con el buscador</td></tr>`; return; }
   tb.innerHTML = d.items.map((it, i) => {
     const below = isStaff() && it.costo && it.precio < it.costo;
     return `<tr>
@@ -380,7 +380,7 @@ function renderLines() {
       <td>${esc(it.unidad)}</td>
       <td class="right">${isClient() ? money(it.precio) : `<input class="mini" style="width:100px;${below ? 'border-color:var(--rojo)' : ''}" type="number" inputmode="decimal" min="0" step="any" value="${it.precio}" data-i="linePrice" data-idx="${i}">`}</td>
       <td class="right nowrap" id="imp-${i}"><b>${money(it.qty * it.precio)}</b></td>
-      <td><button class="iconbtn" data-a="lineDel" data-idx="${i}" title="Quitar">✖</button></td></tr>`;
+      <td><button class="iconbtn" data-a="lineDel" data-idx="${i}" title="Quitar"><i class="ico i-x"></i></button></td></tr>`;
   }).join('');
 }
 function renderTotals() {
@@ -412,19 +412,19 @@ function drawTotals(d, box) {
     <div class="ln"><span>IVA ${Ss.iva}%</span><b>${money(t.iva)}</b></div>
     <div class="ln total"><span>TOTAL</span><span>${money(t.total)}</span></div>
     <div class="small muted">Peso aprox. ${fmt(t.peso)} kg</div>
-    ${isStaff() ? `<div class="interno"><b>🔒 Solo interno (no sale en el PDF)</b>
+    ${isStaff() ? `<div class="interno"><b><i class="ico i-lock"></i> Solo interno (no sale en el PDF)</b>
       <div class="ln"><span>Costo de mercancía</span><span>${money(t.costo)}</span></div>
       <div class="ln"><span>Costo real del flete</span><span>${money(t.costoFlete)}</span></div>
       <div class="ln"><span>Utilidad</span><b style="color:${t.utilidad < 0 ? 'var(--rojo)' : 'var(--verde)'}">${money(t.utilidad)}</b></div>
       <div class="ln"><span>Margen</span><b style="color:${margenBajo ? 'var(--rojo)' : 'var(--verde)'}">${fmt(t.margen, 1)}%</b></div>
-      ${margenBajo ? `<div style="color:var(--rojo)">⚠️ Margen menor al mínimo de ${Ss.margenMinimo}%</div>` : ''}</div>` : ''}
+      ${margenBajo ? `<div style="color:var(--rojo)"><i class="ico i-alert"></i> Margen menor al mínimo de ${Ss.margenMinimo}%</div>` : ''}</div>` : ''}
     <div class="grid" style="margin-top:14px;gap:8px">
-      <button class="btn verde xl" data-a="cotGuardar">${isClient() ? '📨 Enviar solicitud' : '💾 Guardar'}</button>
+      <button class="btn verde xl" data-a="cotGuardar">${isClient() ? '<i class="ico i-send"></i> Enviar solicitud' : '<i class="ico i-save"></i> Guardar'}</button>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
-        <button class="btn sec" data-a="cotPDF">📄 PDF</button>
-        <button class="btn sec" data-a="cotCorreo">✉️ Correo</button>
-        <button class="btn wa" data-a="cotWA">🟢 WhatsApp</button>
-        <button class="btn sec" data-a="cotImprimir">🖨 Imprimir</button>
+        <button class="btn sec" data-a="cotPDF"><i class="ico i-file"></i> PDF</button>
+        <button class="btn sec" data-a="cotCorreo"><i class="ico i-mail"></i> Correo</button>
+        <button class="btn wa" data-a="cotWA"><i class="ico i-chat"></i> WhatsApp</button>
+        <button class="btn sec" data-a="cotImprimir"><i class="ico i-printer"></i> Imprimir</button>
       </div>
     </div>`;
 }
@@ -524,7 +524,7 @@ function saveDraft(silent) {
   DB.put('quotes', clone(d));
   if (isNew && isClient()) logActivity('solicitud', `${clientName(d.clienteId)} pidió cotización ${d.folio}`, d.id);
   invalidate();
-  if (!silent) toast(isClient() ? '✅ Solicitud enviada a tu ejecutivo' : `✅ Guardada ${d.folio}`, 'ok');
+  if (!silent) toast(isClient() ? 'Solicitud enviada a tu ejecutivo' : `Guardada ${d.folio}`, 'ok');
   return DB.get('quotes', d.id);
 }
 A.cotGuardar = () => {
@@ -591,7 +591,7 @@ VIEWS.cotizaciones = () => {
   qs.sort((a, b) => tab === 'abiertas' ? quotePriority(b) - quotePriority(a) : (b.fecha || '').localeCompare(a.fecha || ''));
   const tabs = [['abiertas', 'Abiertas'], ['Solicitada', 'Solicitadas'], ['Enviada', 'Enviadas'], ['Negociación', 'Negociación'], ['Ganada', 'Ganadas'], ['Perdida', 'Perdidas'], ['todas', 'Todas']];
   const sum = qs.reduce((a, q) => a + (q.total || 0), 0);
-  return `<div class="row between"><h1>📋 Cotizaciones</h1>${isStaff() ? '<button class="btn" data-a="go" data-h="#/cotizar/nuevo">⚡ Nueva</button>' : ''}</div>
+  return `<div class="row between"><h1><i class="ico i-clipboard"></i> Cotizaciones</h1>${isStaff() ? '<button class="btn" data-a="go" data-h="#/cotizar/nuevo"><i class="ico i-bolt"></i> Nueva</button>' : ''}</div>
     <div class="tabs">${tabs.map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-a="qTab" data-t="${k}">${t} (${counts[k]})</button>`).join('')}</div>
     <div class="row" style="margin-bottom:12px">
       <div class="grow"><input type="search" placeholder="Buscar folio o cliente" value="${esc(S.view.qTxt || '')}" data-i="qTxt"></div>
@@ -610,7 +610,7 @@ function openQuote(id) {
   const c = DB.get('clients', q.clienteId) || {}, t = calcQuote(q);
   const staff = isStaff();
   openModal(`
-    <div class="row between"><h2>${esc(q.folio)} <span class="badge st-${q.status}">${q.status}</span></h2><button class="iconbtn" data-a="closeModal">✖</button></div>
+    <div class="row between"><h2>${esc(q.folio)} <span class="badge st-${q.status}">${q.status}</span></h2><button class="iconbtn" data-a="closeModal"><i class="ico i-x"></i></button></div>
     <div class="row between"><div><b>${esc(c.empresa || c.nombre)}</b><div class="small muted">${esc(c.nombre || '')} · ${esc(c.tel || '')}</div></div>
       <div class="right small muted">${fdate(q.fecha)} · ${esc(userName(q.ejecutivoId))}${q.seguimiento && isOpen(q) ? `<br>Seguimiento: <b style="color:${followOverdue(q) ? 'var(--rojo)' : 'inherit'}">${fdate(q.seguimiento)}</b>` : ''}</div></div>
     <div class="tablewrap" style="margin-top:10px"><table class="t"><thead><tr><th>Producto</th><th class="right">Cant.</th><th class="right">Importe</th></tr></thead>
@@ -620,18 +620,18 @@ function openQuote(id) {
     ${q.motivo ? `<p><b>Motivo de pérdida:</b> ${esc(q.motivo)}</p>` : ''}
     <div class="hr"></div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
-      <button class="btn sec" data-a="qPDF" data-id="${q.id}">📄 PDF</button>
-      <button class="btn sec" data-a="qMail" data-id="${q.id}">✉️ Correo</button>
-      <button class="btn wa" data-a="qWA" data-id="${q.id}">🟢 WhatsApp</button>
-      ${staff ? `<button class="btn sec" data-a="qEdit" data-id="${q.id}">✏️ Editar</button>
-      <button class="btn sec" data-a="qDup" data-id="${q.id}">📑 Duplicar</button>
-      ${c.tel ? `<a class="btn sec" href="tel:${digits(c.tel)}">📞 Llamar</a>` : ''}` : ''}
+      <button class="btn sec" data-a="qPDF" data-id="${q.id}"><i class="ico i-file"></i> PDF</button>
+      <button class="btn sec" data-a="qMail" data-id="${q.id}"><i class="ico i-mail"></i> Correo</button>
+      <button class="btn wa" data-a="qWA" data-id="${q.id}"><i class="ico i-chat"></i> WhatsApp</button>
+      ${staff ? `<button class="btn sec" data-a="qEdit" data-id="${q.id}"><i class="ico i-edit"></i> Editar</button>
+      <button class="btn sec" data-a="qDup" data-id="${q.id}"><i class="ico i-copy"></i> Duplicar</button>
+      ${c.tel ? `<a class="btn sec" href="tel:${digits(c.tel)}"><i class="ico i-phone"></i> Llamar</a>` : ''}` : ''}
     </div>
     ${staff && isOpen(q) ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px">
-      <button class="btn naranja" data-a="qSeg" data-id="${q.id}">🔁 Registrar seguimiento</button>
-      ${q.status !== 'Negociación' ? `<button class="btn sec" data-a="qStatus" data-s="Negociación" data-id="${q.id}">🤝 En negociación</button>` : ''}
-      <button class="btn verde" data-a="qWon" data-id="${q.id}">✅ ¡Ganada!</button>
-      <button class="btn rojo" data-a="qLost" data-id="${q.id}">❌ Perdida</button></div>` : ''}
+      <button class="btn naranja" data-a="qSeg" data-id="${q.id}"><i class="ico i-clock"></i> Registrar seguimiento</button>
+      ${q.status !== 'Negociación' ? `<button class="btn sec" data-a="qStatus" data-s="Negociación" data-id="${q.id}"><i class="ico i-message"></i> En negociación</button>` : ''}
+      <button class="btn verde" data-a="qWon" data-id="${q.id}"><i class="ico i-check"></i> ¡Ganada!</button>
+      <button class="btn rojo" data-a="qLost" data-id="${q.id}"><i class="ico i-xcircle"></i> Perdida</button></div>` : ''}
     ${staff && q.status === 'Ganada' ? `<div class="row" style="margin-top:8px">
       <label class="row"><input type="checkbox" ${q.entregada ? 'checked' : ''} data-i="qFlag" data-f="entregada" data-id="${q.id}"> Entregada</label>
       <label class="row"><input type="checkbox" ${q.pagada ? 'checked' : ''} data-i="qFlag" data-f="pagada" data-id="${q.id}"> Pagada</label></div>` : ''}
@@ -674,9 +674,9 @@ A.qStatus = el => {
 A.qWon = el => {
   const q = DB.get('quotes', el.dataset.id);
   q.status = 'Ganada'; q.fechaCierre = today(); q.entregada = false; q.pagada = false;
-  q.historial.push({ fecha: today(), texto: '🎉 Venta cerrada por ' + S.user.nombre });
+  q.historial.push({ fecha: today(), texto: 'Venta cerrada por ' + S.user.nombre });
   const c = DB.get('clients', q.clienteId); if (c && c.nuevo) { c.nuevo = false; DB.put('clients', c); }
-  DB.put('quotes', q); invalidate(); toast('🎉 ¡Venta cerrada!', 'ok'); openQuote(q.id); refreshBehind();
+  DB.put('quotes', q); invalidate(); toast('¡Venta cerrada!', 'ok'); openQuote(q.id); refreshBehind();
 };
 A.qLost = el => {
   const q = DB.get('quotes', el.dataset.id);
@@ -717,8 +717,8 @@ VIEWS.cierres = () => {
   }).sort((a, b) => b.pct - a.pct);
   const mine = isAdmin() ? rows : rows.filter(r => r.u.id === S.user.id);
   const list = myQuotes().filter(isOpen).sort((a, b) => quotePriority(b) - quotePriority(a)).slice(0, 40);
-  const semTxt = { verde: '🟢 Va en tiempo', naranja: '🟠 Atrasado', rojo: '🔴 Muy atrasado' };
-  return `<h1>🔥 Cierres del mes</h1>
+  const semTxt = { verde: '<span class="dot" style="background:var(--verde)"></span> Va en tiempo', naranja: '<span class="dot" style="background:var(--naranja)"></span> Atrasado', rojo: '<span class="dot" style="background:var(--rojo)"></span> Muy atrasado' };
+  return `<h1><i class="ico i-trend"></i> Cierres del mes</h1>
     <p class="muted">Día ${dom} de ${dim}. Para ir en tiempo, cada ejecutivo debería llevar el ${fmt(dom / dim * 100)}% de su meta.</p>
     <div class="grid g2">${mine.map((r, i) => `<div class="card">
       <div class="row"><span class="score ${r.sem === 'verde' ? 'A' : r.sem === 'rojo' ? 'C' : 'B'}">${initials(r.u.nombre)}</span>
@@ -730,10 +730,10 @@ VIEWS.cierres = () => {
         <div><div class="small muted">Abierto</div><b>${money0(r.pipe)}</b></div>
         <div><div class="small muted">Cierre 90d</div><b>${fmt(r.rate)}%</b></div>
         <div><div class="small muted">Vencidos</div><b style="color:${r.od.length ? 'var(--rojo)' : 'inherit'}">${r.od.length}</b></div></div>
-      ${isAdmin() && r.u.tel ? `<a class="btn wa block" style="margin-top:10px" target="_blank" href="https://wa.me/${waPhone(r.u.tel)}?text=${encodeURIComponent(pushMsg(r))}">📲 Empujar por WhatsApp</a>` : ''}
+      ${isAdmin() && r.u.tel ? `<a class="btn wa block" style="margin-top:10px" target="_blank" href="https://wa.me/${waPhone(r.u.tel)}?text=${encodeURIComponent(pushMsg(r))}"><i class="ico i-send"></i> Empujar por WhatsApp</a>` : ''}
     </div>`).join('')}</div>
-    ${!isAdmin() ? `<div class="card" style="margin-top:14px"><h3>🏆 Ranking del equipo</h3>${rows.map((r, i) => `<div class="row" style="margin:6px 0"><b style="width:28px">${i + 1}</b><span class="grow">${esc(r.u.nombre)}${r.u.id === S.user.id ? ' (tú)' : ''}</span><div class="bar ${r.sem}" style="width:40%"><i style="width:${Math.min(100, r.pct)}%"></i></div><b style="width:60px" class="right">${fmt(r.pct)}%</b></div>`).join('')}</div>` : ''}
-    <div class="card" style="margin-top:14px"><h2>⏰ Cotizaciones que hay que cerrar YA</h2>
+    ${!isAdmin() ? `<div class="card" style="margin-top:14px"><h3><i class="ico i-trophy"></i> Ranking del equipo</h3>${rows.map((r, i) => `<div class="row" style="margin:6px 0"><b style="width:28px">${i + 1}</b><span class="grow">${esc(r.u.nombre)}${r.u.id === S.user.id ? ' (tú)' : ''}</span><div class="bar ${r.sem}" style="width:40%"><i style="width:${Math.min(100, r.pct)}%"></i></div><b style="width:60px" class="right">${fmt(r.pct)}%</b></div>`).join('')}</div>` : ''}
+    <div class="card" style="margin-top:14px"><h2><i class="ico i-clock"></i> Cotizaciones que hay que cerrar YA</h2>
       <p class="small muted">Ordenadas por prioridad: monto, días sin seguimiento, vigencia por vencer y qué tan valioso es el cliente.</p>
       ${list.map(q => {
         const c = DB.get('clients', q.clienteId) || {}, od = followOverdue(q);
@@ -742,17 +742,17 @@ VIEWS.cierres = () => {
           <div class="grow"><div class="row" style="gap:6px"><b>${esc(clientName(q.clienteId))}</b><span class="badge st-${q.status}">${q.status}</span>${od ? `<span class="badge rojo">${daysSince(q.seguimiento)} días sin seguimiento</span>` : ''}${expiresIn(q) < 0 ? '<span class="badge naranja">Vigencia vencida</span>' : expiresIn(q) <= 3 ? `<span class="badge naranja">Vence en ${expiresIn(q)} días</span>` : ''}</div>
             <div class="small muted">${esc(q.folio)} · ${money0(q.total)} · ${esc(userName(q.ejecutivoId))} · Prioridad ${quotePriority(q)}</div></div>
           <div class="row" style="gap:6px">
-            ${c.tel ? `<a class="btn sm sec" href="tel:${digits(c.tel)}">📞</a><a class="btn sm wa" target="_blank" href="https://wa.me/${waPhone(c.tel)}?text=${encodeURIComponent(wa)}">🟢</a>` : ''}
-            <button class="btn sm verde" data-a="qWon" data-id="${q.id}">✅</button>
+            ${c.tel ? `<a class="btn sm sec" href="tel:${digits(c.tel)}"><i class="ico i-phone"></i></a><a class="btn sm wa" target="_blank" href="https://wa.me/${waPhone(c.tel)}?text=${encodeURIComponent(wa)}"><i class="ico i-chat"></i></a>` : ''}
+            <button class="btn sm verde" data-a="qWon" data-id="${q.id}"><i class="ico i-check"></i></button>
             <button class="btn sm" data-a="qOpen" data-id="${q.id}">Abrir</button></div></div>`;
-      }).join('') || '<div class="empty">¡Nada pendiente! 🎉</div>'}
+      }).join('') || '<div class="empty">¡Nada pendiente!</div>'}
     </div>`;
 };
 function pushMsg(r) {
   const top = r.od.concat(r.open.filter(q => !followOverdue(q))).sort((a, b) => quotePriority(b) - quotePriority(a)).slice(0, 5);
   return `${r.u.nombre.split(' ')[0]}, vas al ${fmt(r.pct)}% de tu meta del mes (${money0(r.won)} de ${money0(r.meta)}). Te faltan ${money0(r.falta)}.\n` +
     (r.od.length ? `Tienes ${r.od.length} seguimientos vencidos. ` : '') + `Hoy cierra estas:\n` +
-    top.map(q => `• ${q.folio} ${clientName(q.clienteId)} ${money0(q.total)}`).join('\n') + `\n¡Vamos con todo! 💪`;
+    top.map(q => `• ${q.folio} ${clientName(q.clienteId)} ${money0(q.total)}`).join('\n') + `\n¡Vamos con todo! `;
 }
 
 /* =========================================================
@@ -772,7 +772,7 @@ VIEWS.clientes = () => {
   cs.sort((a, b) => sort === 'score' ? sc[b.id].score - sc[a.id].score : sort === 'ventas' ? sc[b.id].st.v12 - sc[a.id].st.v12 : sort === 'nombre' ? (a.empresa || a.nombre).localeCompare(b.empresa || b.nombre) : prio(b) - prio(a));
   const nA = cs.filter(c => sc[c.id].tier === 'A').length;
   const opt = (arr, sel, lab) => `<option value="">${lab}</option>` + arr.map(x => `<option value="${x.id}" ${sel === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('');
-  return `<div class="row between"><h1>👥 Clientes</h1><button class="btn" data-a="cliNuevo">+ Nuevo cliente</button></div>
+  return `<div class="row between"><h1><i class="ico i-users"></i> Clientes</h1><button class="btn" data-a="cliNuevo">+ Nuevo cliente</button></div>
     <div class="grid g4" style="margin-bottom:12px">
       <input type="search" placeholder="Buscar nombre, empresa, teléfono" value="${esc(v.cTxt || '')}" data-i="cTxt">
       <select data-i="cFilt" data-k="cZona">${opt(DB.all('zones'), v.cZona, 'Todas las zonas')}</select>
@@ -803,7 +803,7 @@ function openClientForm(c, fromCot) {
   const inds = DB.all('industries').map(i => `<option value="${i.id}" ${c.industriaId === i.id ? 'selected' : ''}>${esc(i.nombre)}</option>`).join('');
   const execs = DB.all('users').filter(u => u.rol === 'ejecutivo').map(u => `<option value="${u.id}" ${c.ejecutivoId === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('');
   S.view.cliEdit = { c: clone(c), isNew, fromCot };
-  openModal(`<div class="row between"><h2>${isNew ? 'Nuevo cliente' : 'Editar cliente'}</h2><button class="iconbtn" data-a="closeModal">✖</button></div>
+  openModal(`<div class="row between"><h2>${isNew ? 'Nuevo cliente' : 'Editar cliente'}</h2><button class="iconbtn" data-a="closeModal"><i class="ico i-x"></i></button></div>
     <div class="grid g2" style="gap:0 14px">
       <label class="f">Empresa<input id="cf-empresa" type="text" value="${esc(c.empresa)}" autofocus></label>
       <label class="f">Contacto<input id="cf-nombre" type="text" value="${esc(c.nombre)}"></label>
@@ -811,7 +811,7 @@ function openClientForm(c, fromCot) {
       <label class="f">Correo<input id="cf-email" type="email" value="${esc(c.email)}"></label>
       <label class="f">Industria<select id="cf-ind">${inds}</select></label>
       <label class="f">RFC<input id="cf-rfc" type="text" value="${esc(c.rfc)}"></label>
-      <label class="f" style="grid-column:1/-1">Dirección<div class="row"><input id="cf-dir" class="grow" type="text" value="${esc(c.direccion)}" style="flex:1"><button class="btn sec" data-a="cfGeo">📍 Ubicar</button></div></label>
+      <label class="f" style="grid-column:1/-1">Dirección<div class="row"><input id="cf-dir" class="grow" type="text" value="${esc(c.direccion)}" style="flex:1"><button class="btn sec" data-a="cfGeo"><i class="ico i-pin"></i> Ubicar</button></div></label>
       <label class="f">Zona<select id="cf-zona">${zonas}</select></label>
       <label class="f">Latitud, longitud<input id="cf-ll" type="text" value="${c.lat != null ? c.lat + ', ' + c.lng : ''}" placeholder="19.43, -99.13"></label>
       <label class="f">Compra potencial mensual ($)<input id="cf-pot" type="number" value="${c.potencial || 0}"></label>
@@ -836,7 +836,7 @@ A.cfGeo = async () => {
     const lat = Number(j[0].lat), lng = Number(j[0].lon);
     $('#cf-ll').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
     const z = zoneFor(lat, lng); if (z) $('#cf-zona').value = z.id;
-    $('#cf-geo').textContent = '✅ ' + j[0].display_name;
+    $('#cf-geo').textContent = '' + j[0].display_name;
   } catch (e) { $('#cf-geo').textContent = 'Sin conexión al buscador de direcciones.'; }
 };
 A.cfSave = () => {
@@ -883,16 +883,16 @@ VIEWS.cliente = (args) => {
         <div class="muted">${esc(c.nombre)} · ${esc(industryName(c.industriaId))} · <span class="badge ${s.tier}">${s.tier} · ${TIER_TXT[s.tier]}</span></div>
         <div class="small muted"><span class="dot" style="background:${zoneColor(c.zonaId)}"></span> ${esc(zoneName(c.zonaId))} · ${fmt(kmFromBodega(c), 1)} km de bodega · Ejecutivo: <b>${esc(userName(c.ejecutivoId))}</b> · Cliente desde ${fdate(c.alta)}</div></div></div>
       <div class="row" style="margin-top:12px">
-        <button class="btn" data-a="cliCotizar" data-id="${c.id}">⚡ Cotizar</button>
-        ${c.tel ? `<a class="btn wa" target="_blank" href="${wa}">🟢 WhatsApp</a><a class="btn sec" href="tel:${digits(c.tel)}">📞 ${esc(c.tel)}</a>` : ''}
-        ${c.email ? `<a class="btn sec" href="mailto:${esc(c.email)}">✉️ Correo</a>` : ''}
-        <button class="btn sec" data-a="cliEdit" data-id="${c.id}">✏️ Editar</button>
+        <button class="btn" data-a="cliCotizar" data-id="${c.id}"><i class="ico i-bolt"></i> Cotizar</button>
+        ${c.tel ? `<a class="btn wa" target="_blank" href="${wa}"><i class="ico i-chat"></i> WhatsApp</a><a class="btn sec" href="tel:${digits(c.tel)}"><i class="ico i-phone"></i> ${esc(c.tel)}</a>` : ''}
+        ${c.email ? `<a class="btn sec" href="mailto:${esc(c.email)}"><i class="ico i-mail"></i> Correo</a>` : ''}
+        <button class="btn sec" data-a="cliEdit" data-id="${c.id}"><i class="ico i-edit"></i> Editar</button>
       </div></div>
     <div class="grid g3" style="margin-top:14px">
       <div class="card"><h3>¿Por qué este score?</h3>
         ${Object.keys(s.parts).map(k => `<div class="small row between"><span>${k}</span><b>${fmt(s.parts[k], 1)} / ${s.max[k]}</b></div><div class="bar" style="height:8px;margin-bottom:6px"><i style="width:${s.parts[k] / s.max[k] * 100}%"></i></div>`).join('')}
         <div class="small muted">Ventas 12m: ${money0(s.st.v12)} · ${s.st.n12} pedidos · Última: ${s.st.last ? fdate(s.st.last) : 'nunca'}</div></div>
-      <div class="card"><h3>💳 Crédito</h3>
+      <div class="card"><h3><i class="ico i-card"></i> Crédito</h3>
         <div class="row between"><span>Límite actual</span><b>${money0(cr.limite)}</b></div>
         <div class="row between"><span>Usado (sin pagar)</span><b>${money0(cr.usado)}</b></div>
         <div class="row between"><span>Disponible</span><b style="color:${cr.disponible < 0 ? 'var(--rojo)' : 'var(--verde)'}">${money0(cr.disponible)}</b></div>
@@ -901,7 +901,7 @@ VIEWS.cliente = (args) => {
         <div class="small muted">Base mensual ${money0(cr.base)} (compra prom. 6m ${money0(cr.prom)} o 40% del potencial ${money0(cr.pot)})
           × plazo ${fmt(cr.plazo, 2)} × nivel ${cr.tier} (${cr.mult}) × pago puntual (${cr.penal})${cr.tope ? ` · Tope ${money0(cr.tope)} por tener menos de 6 meses` : ''}</div>
         ${isAdmin() ? `<button class="btn sm sec" style="margin-top:8px" data-a="cliCredito" data-id="${c.id}" data-v="${cr.sugerido}">Aplicar sugerido</button>` : ''}</div>
-      <div class="card"><h3>📍 Ubicación</h3><div id="cli-map" style="height:220px;border-radius:10px"></div><div class="small muted" style="margin-top:6px">${esc(c.direccion || '')}</div></div>
+      <div class="card"><h3><i class="ico i-pin"></i> Ubicación</h3><div id="cli-map" style="height:220px;border-radius:10px"></div><div class="small muted" style="margin-top:6px">${esc(c.direccion || '')}</div></div>
     </div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h3>Cotizaciones (${qs.length})</h3>${qs.slice(0, 15).map(quoteRow).join('') || '<div class="empty">Sin cotizaciones</div>'}</div>
@@ -940,14 +940,14 @@ VIEWS.mapa = () => {
     return { z, n: zc.length, a: zc.filter(c => sc[c.id].tier === 'A').length, v12: zc.reduce((s, c) => s + sc[c.id].st.v12, 0), ab: zc.reduce((s, c) => s + sc[c.id].st.abierto, 0), avg: zc.length ? zc.reduce((s, c) => s + sc[c.id].score, 0) / zc.length : 0 };
   }).sort((a, b) => b.v12 - a.v12);
   const maxV = Math.max(1, ...zonas.map(z => z.v12));
-  const html = `<h1>🗺️ Mapa de clientes por zona</h1>
+  const html = `<h1><i class="ico i-map"></i> Mapa de clientes por zona</h1>
     <div class="row" style="margin-bottom:10px">
       ${isAdmin() ? `<select data-i="mFilt" data-k="mExec" style="max-width:240px"><option value="">Todos los ejecutivos</option>${DB.all('users').filter(u => u.rol === 'ejecutivo').map(u => `<option value="${u.id}" ${v.mExec === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>` : ''}
       <select data-i="mFilt" data-k="mTier" style="max-width:240px"><option value="">Todos los niveles</option>${['A', 'B', 'C'].map(x => `<option value="${x}" ${v.mTier === x ? 'selected' : ''}>${x} · ${TIER_TXT[x]}</option>`).join('')}</select>
-      <span class="small"><span class="dot" style="background:${TIER_COLOR.A}"></span> A clave &nbsp; <span class="dot" style="background:${TIER_COLOR.B}"></span> B &nbsp; <span class="dot" style="background:${TIER_COLOR.C}"></span> C &nbsp; 🏭 Bodega · Tamaño = score</span>
+      <span class="small"><span class="dot" style="background:${TIER_COLOR.A}"></span> A clave &nbsp; <span class="dot" style="background:${TIER_COLOR.B}"></span> B &nbsp; <span class="dot" style="background:${TIER_COLOR.C}"></span> C &nbsp; <i class="ico i-warehouse"></i> Bodega · Tamaño = score</span>
     </div>
     <div id="map" class="map"></div>
-    <div class="card" style="margin-top:14px"><h2>💰 Valor por zona</h2><div class="tablewrap"><table class="t"><thead><tr><th>Zona</th><th class="right">Clientes</th><th class="right">Clave (A)</th><th class="right">Score prom.</th><th class="right">Ventas 12m</th><th class="right">Abierto</th><th style="width:25%"></th></tr></thead><tbody>
+    <div class="card" style="margin-top:14px"><h2><i class="ico i-bar"></i> Valor por zona</h2><div class="tablewrap"><table class="t"><thead><tr><th>Zona</th><th class="right">Clientes</th><th class="right">Clave (A)</th><th class="right">Score prom.</th><th class="right">Ventas 12m</th><th class="right">Abierto</th><th style="width:25%"></th></tr></thead><tbody>
       ${zonas.map(r => `<tr><td><span class="dot" style="background:${r.z.color}"></span> ${esc(r.z.nombre)}</td><td class="right">${r.n}</td><td class="right">${r.a}</td><td class="right">${fmt(r.avg)}</td><td class="right">${money0(r.v12)}</td><td class="right">${money0(r.ab)}</td><td><div class="bar"><i style="width:${r.v12 / maxV * 100}%;background:${r.z.color}"></i></div></td></tr>`).join('')}
     </tbody></table></div></div>`;
   return {
@@ -957,7 +957,7 @@ VIEWS.mapa = () => {
       S.map = L.map('map').setView([19.43, -99.14], 11);
       tiles(S.map);
       DB.all('zones').forEach(z => L.circle([z.lat, z.lng], { radius: 3500, color: z.color, weight: 1, fillOpacity: 0.06 }).addTo(S.map).bindTooltip(z.nombre));
-      L.marker([Ss.bodegaLat, Ss.bodegaLng], { icon: L.divIcon({ className: '', html: '<div class="stopnum bodega">🏭</div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(S.map).bindPopup('<b>Bodega DPP</b><br>' + esc(Ss.direccion));
+      L.marker([Ss.bodegaLat, Ss.bodegaLng], { icon: L.divIcon({ className: '', html: '<div class="stopnum bodega"><i class="ico i-warehouse"></i></div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(S.map).bindPopup('<b>Bodega DPP</b><br>' + esc(Ss.direccion));
       const pts = [];
       cs.forEach(c => {
         const s = sc[c.id];
@@ -995,8 +995,8 @@ VIEWS.rutas = () => {
   const selected = cands.filter(x => v.rSel[x.key]);
   const route = v.rRoute;
   const veh = DB.all('vehicles').filter(x => x.activo !== false);
-  const html = `<h1>🚚 Diseñador de rutas</h1>
-    <div class="tabs"><button class="${modo === 'entregas' ? 'on' : ''}" data-a="rModo" data-m="entregas">📦 Entregas pendientes</button><button class="${modo === 'visitas' ? 'on' : ''}" data-a="rModo" data-m="visitas">🤝 Visitas a clientes</button></div>
+  const html = `<h1><i class="ico i-truck"></i> Diseñador de rutas</h1>
+    <div class="tabs"><button class="${modo === 'entregas' ? 'on' : ''}" data-a="rModo" data-m="entregas"><i class="ico i-box"></i> Entregas pendientes</button><button class="${modo === 'visitas' ? 'on' : ''}" data-a="rModo" data-m="visitas"><i class="ico i-message"></i> Visitas a clientes</button></div>
     <div class="grid g2">
       <div>
         <div class="card tight">
@@ -1006,16 +1006,16 @@ VIEWS.rutas = () => {
             <input type="time" value="${v.rHora || '08:00'}" data-i="rHora" style="width:130px;min-height:52px;border:2px solid var(--linea);border-radius:10px;padding:8px">
           </div>
           <div class="row" style="margin-top:10px">
-            <button class="btn sm sec" data-a="rTodos">☑️ Todos los de la lista</button>
+            <button class="btn sm sec" data-a="rTodos"><i class="ico i-checksquare"></i> Todos los de la lista</button>
             <button class="btn sm sec" data-a="rNinguno">Limpiar</button>
-            ${modo === 'entregas' ? '<button class="btn sm naranja" data-a="rPorZona">🧭 Armar una ruta por zona</button>' : ''}
+            ${modo === 'entregas' ? '<button class="btn sm naranja" data-a="rPorZona"><i class="ico i-compass"></i> Armar una ruta por zona</button>' : ''}
           </div>
         </div>
         <div class="card tight" style="margin-top:10px;max-height:460px;overflow-y:auto">
           ${cands.length ? cands.map(x => `<label class="list-item" style="cursor:pointer;margin-bottom:6px"><input type="checkbox" style="width:24px;height:24px" ${v.rSel[x.key] ? 'checked' : ''} data-i="rChk" data-k="${x.key}">
             <span class="dot" style="background:${zoneColor(x.zonaId)}"></span><div class="grow"><b>${esc(x.titulo)}</b><div class="small muted">${esc(x.sub)} · ${esc(zoneName(x.zonaId))}</div></div></label>`).join('') : `<div class="empty">${modo === 'entregas' ? 'No hay entregas pendientes. Las ventas ganadas sin marcar "entregada" aparecen aquí.' : 'Sin clientes con ubicación'}</div>`}
         </div>
-        <button class="btn xl block verde" style="margin-top:10px" data-a="rOpt" ${selected.length ? '' : 'disabled'}>⚡ Optimizar ruta (${selected.length} paradas)</button>
+        <button class="btn xl block verde" style="margin-top:10px" data-a="rOpt" ${selected.length ? '' : 'disabled'}><i class="ico i-bolt"></i> Optimizar ruta (${selected.length} paradas)</button>
         <div id="r-zonas"></div>
       </div>
       <div>
@@ -1043,16 +1043,16 @@ function routeTable(rt) {
       <div class="kpi"><div class="l">Distancia</div><div class="v">${fmt(rt.total, 1)} km</div></div>
       <div class="kpi"><div class="l">Regreso aprox.</div><div class="v">${fin}</div></div>
       <div class="kpi"><div class="l">Costo de la ruta</div><div class="v">${money0(rt.costo)}</div><div class="small muted">${v ? esc(v.nombre) : ''}</div></div>
-      ${rt.peso ? `<div class="kpi ${over ? 'alerta' : ''}"><div class="l">Carga</div><div class="v">${fmt(rt.peso)} kg</div><div class="small muted">${over ? `⚠️ Excede ${fmt(v.capacidad)} kg: se necesitan ${Math.ceil(rt.peso / v.capacidad)} viajes` : 'Cap. ' + (v ? fmt(v.capacidad) : '') + ' kg'}</div></div>` : ''}
+      ${rt.peso ? `<div class="kpi ${over ? 'alerta' : ''}"><div class="l">Carga</div><div class="v">${fmt(rt.peso)} kg</div><div class="small muted">${over ? `<i class="ico i-alert"></i> Excede ${fmt(v.capacidad)} kg: se necesitan ${Math.ceil(rt.peso / v.capacidad)} viajes` : 'Cap. ' + (v ? fmt(v.capacidad) : '') + ' kg'}</div></div>` : ''}
     </div>
     <div class="tablewrap" style="margin-top:10px"><table class="t"><thead><tr><th>#</th><th>Parada</th><th class="right">km</th><th>Llega</th>${rt.peso ? '<th class="right">kg</th>' : ''}</tr></thead><tbody>
-      <tr><td>🏭</td><td>Salida de bodega</td><td></td><td>${esc(rt.hora)}</td>${rt.peso ? '<td></td>' : ''}</tr>${rows}
-      <tr><td>🏭</td><td>Regreso a bodega</td><td class="right">${fmt(rt.back, 1)}</td><td>${fin}</td>${rt.peso ? '<td></td>' : ''}</tr></tbody></table></div>
+      <tr><td><i class="ico i-warehouse"></i></td><td>Salida de bodega</td><td></td><td>${esc(rt.hora)}</td>${rt.peso ? '<td></td>' : ''}</tr>${rows}
+      <tr><td><i class="ico i-warehouse"></i></td><td>Regreso a bodega</td><td class="right">${fmt(rt.back, 1)}</td><td>${fin}</td>${rt.peso ? '<td></td>' : ''}</tr></tbody></table></div>
     <p class="small muted">Distancias aproximadas (línea recta × factor ${Ss.factorCarretera}). Google Maps calcula el tráfico real.</p>
-    <div class="row">${gmapsLinks(rt.order).map((l, i, a) => `<a class="btn" target="_blank" href="${l}">🧭 Google Maps${a.length > 1 ? ' ' + (i + 1) + '/' + a.length : ''}</a>`).join('')}
-      <button class="btn wa" data-a="rWA">🟢 Mandar al chofer</button>
-      <button class="btn sec" data-a="rPrint">🖨 Hoja de ruta</button>
-      ${rt.order.some(p => p.quoteId) ? '<button class="btn verde" data-a="rEntregadas">✅ Marcar entregadas</button>' : ''}</div></div>`;
+    <div class="row">${gmapsLinks(rt.order).map((l, i, a) => `<a class="btn" target="_blank" href="${l}"><i class="ico i-nav"></i> Google Maps${a.length > 1 ? ' ' + (i + 1) + '/' + a.length : ''}</a>`).join('')}
+      <button class="btn wa" data-a="rWA"><i class="ico i-chat"></i> Mandar al chofer</button>
+      <button class="btn sec" data-a="rPrint"><i class="ico i-printer"></i> Hoja de ruta</button>
+      ${rt.order.some(p => p.quoteId) ? '<button class="btn verde" data-a="rEntregadas"><i class="ico i-check"></i> Marcar entregadas</button>' : ''}</div></div>`;
 }
 function drawRouteMap(rt, cands) {
   if (!window.L) { $('#map').innerHTML = '<div class="empty">Se necesita internet para ver el mapa</div>'; return; }
@@ -1060,7 +1060,7 @@ function drawRouteMap(rt, cands) {
   S.map = L.map('map').setView([Ss.bodegaLat, Ss.bodegaLng], 11);
   tiles(S.map);
   const bod = [Ss.bodegaLat, Ss.bodegaLng];
-  L.marker(bod, { icon: L.divIcon({ className: '', html: '<div class="stopnum bodega">🏭</div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(S.map);
+  L.marker(bod, { icon: L.divIcon({ className: '', html: '<div class="stopnum bodega"><i class="ico i-warehouse"></i></div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(S.map);
   const pts = [bod];
   if (rt) {
     const line = [bod];
@@ -1079,7 +1079,7 @@ A.rModo = el => { S.view.rModo = el.dataset.m; S.view.rSel = {}; S.view.rRoute =
 I.rZona = (el, e) => { if (e.type !== 'change') return; S.view.rZona = el.value; S.view.rRoute = null; render(); };
 I.rVeh = (el, e) => { if (e.type !== 'change') return; S.view.rVeh = el.value; };
 I.rHora = (el, e) => { S.view.rHora = el.value; };
-I.rChk = (el, e) => { if (e.type !== 'change') return; S.view.rSel[el.dataset.k] = el.checked; const b = $('[data-a=rOpt]'); const n = Object.values(S.view.rSel).filter(Boolean).length; if (b) { b.disabled = !n; b.textContent = `⚡ Optimizar ruta (${n} paradas)`; } };
+I.rChk = (el, e) => { if (e.type !== 'change') return; S.view.rSel[el.dataset.k] = el.checked; const b = $('[data-a=rOpt]'); const n = Object.values(S.view.rSel).filter(Boolean).length; if (b) { b.disabled = !n; b.innerHTML = `<i class="ico i-bolt"></i> Optimizar ruta (${n} paradas)`; } };
 A.rTodos = () => { $$('[data-i=rChk]').forEach(c => { S.view.rSel[c.dataset.k] = true; }); render(); };
 A.rNinguno = () => { S.view.rSel = {}; S.view.rRoute = null; render(); };
 function currentCands() {
@@ -1125,7 +1125,7 @@ A.rPorZona = () => {
 A.rCargarZona = el => { S.view.rSel = {}; el.dataset.ids.split(',').forEach(k => { S.view.rSel[k] = true; }); S.view.rZona = el.dataset.z; S.view.rRoute = buildRoute(currentCands()); render(); };
 A.rWA = () => {
   const rt = S.view.rRoute; if (!rt) return;
-  const txt = `🚚 Ruta DPP ${fdate(today())} · ${rt.veh ? rt.veh.nombre : ''}\nSalida ${rt.hora} de bodega (${DB.S.direccion})\n\n` +
+  const txt = `Ruta DPP ${fdate(today())} · ${rt.veh ? rt.veh.nombre : ''}\nSalida ${rt.hora} de bodega (${DB.S.direccion})\n\n` +
     rt.order.map((p, i) => `${i + 1}. ${p.titulo}${p.dir ? ' — ' + p.dir : ''}${p.tel ? ' · Tel ' + p.tel : ''}\n   https://maps.google.com/?q=${p.lat},${p.lng}`).join('\n') +
     `\n\nTotal ≈ ${fmt(rt.total, 1)} km${rt.peso ? ' · ' + fmt(rt.peso) + ' kg' : ''}\nRuta completa: ${gmapsLinks(rt.order)[0]}`;
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
@@ -1152,12 +1152,12 @@ VIEWS.calculadora = () => {
   const panel = panelSku ? bySku(panelSku) : null;
   const panelOpts = panelBase ? DB.all('products').filter(p => p.activo !== false && p.cat === panelBase.cat && p.m2) : [];
   return {
-    html: `<h1>🧮 ¿Cuánto material necesito?</h1>
-    <div class="grid g4" style="margin-bottom:14px">${rules.map(r => `<button class="btn ${r.id === rule.id ? '' : 'sec'} xl wrap" data-a="kRule" data-id="${r.id}">${r.icono || '📐'} ${esc(r.nombre)}</button>`).join('')}</div>
+    html: `<h1><i class="ico i-calc"></i> ¿Cuánto material necesito?</h1>
+    <div class="grid g4" style="margin-bottom:14px">${rules.map(r => `<button class="btn ${r.id === rule.id ? '' : 'sec'} xl wrap" data-a="kRule" data-id="${r.id}">${ruleIcon(r.icono)} ${esc(r.nombre)}</button>`).join('')}</div>
     <div class="grid g2">
       <div class="card">
         <p class="muted">${esc(rule.desc)}</p>
-        <div class="tabs"><button class="${modo === 'm2' ? 'on' : ''}" data-a="kModo" data-m="m2">Metros cuadrados</button><button class="${modo === 'hojas' ? 'on' : ''}" data-a="kModo" data-m="hojas">Número de ${panel && panel.unidad === 'pza' ? 'piezas' : 'hojas'}</button><button class="${modo === 'medidas' ? 'on' : ''}" data-a="kModo" data-m="medidas">Largo × alto</button></div>
+        <div class="tabs"><button class="${modo === 'm2' ? 'on' : ''}" data-a="kModo" data-m="m2">Metros cuadrados</button><button class="${modo === 'hojas' ? 'on' : ''}" data-a="kModo" data-m="hojas">Número de ${panel && panel.unidad === 'pza' ? 'piezas' : 'hojas'}</button><button class="${modo === 'medidas' ? 'on' : ''}" data-a="kModo" data-m="medidas">Medidas</button></div>
         ${modo === 'm2' ? `<label class="f">¿Cuántos m²?<input id="k-m2" type="number" inputmode="decimal" min="0" step="any" value="${v.kM2 || ''}" data-i="kVal" data-k="kM2" placeholder="Ej.: 50" autofocus style="font-size:1.4em"></label>` : ''}
         ${modo === 'hojas' ? `<label class="f">¿Cuántas ${panel && panel.unidad === 'pza' ? 'piezas' : 'hojas'}?<input type="number" inputmode="decimal" min="0" step="1" value="${v.kHojas || ''}" data-i="kVal" data-k="kHojas" placeholder="Ej.: 100" style="font-size:1.4em"></label>` : ''}
         ${modo === 'medidas' ? `<div class="row"><label class="f grow">${rule.id === 'r3' || rule.id === 'r4' ? 'Largo (m)' : 'Largo del muro (m)'}<input type="number" inputmode="decimal" step="any" value="${v.kL || ''}" data-i="kVal" data-k="kL" style="font-size:1.3em"></label>
@@ -1182,7 +1182,7 @@ function drawCalc() {
   const box = $('#k-res'); if (!box) return;
   const v = S.view, rule = DB.get('rules', v.kRule);
   const m2 = calcM2();
-  if (!m2) { box.innerHTML = '<div class="empty">Escribe la medida y aquí aparece todo el material 👈</div>'; return; }
+  if (!m2) { box.innerHTML = '<div class="empty">Escribe la medida y aquí aparece todo el material</div>'; return; }
   const pi = (rule.items || []).find(i => i.tipo === 'panel');
   const res = calcMaterials(rule, m2, v.kPanel && bySku(v.kPanel) ? v.kPanel : pi && pi.sku);
   S.view.kRes = res;
@@ -1193,9 +1193,11 @@ function drawCalc() {
       <div class="small muted">${r.p.contenido > 1 ? `${fmt(r.conMerma)} ${esc(r.p.unidadBase)} → ` : ''}${esc(r.expl)}${r.it.nota ? ' · ' + esc(r.it.nota) : ''}</div></div>
       <div class="right nowrap">${money0(r.importe)}</div></div>`).join('')}
     <div class="row between" style="font-size:1.25em;margin:10px 0"><b>Total aprox. (sin IVA)</b><b>${money0(total)}</b></div>
-    <button class="btn verde xl block" data-a="kAgregar">➕ Pasar todo a la cotización</button>
+    <button class="btn verde xl block" data-a="kAgregar"><i class="ico i-plus"></i> Pasar todo a la cotización</button>
     <p class="small muted">Cálculo de referencia basado en la guía de instalación Panel Rey. Revisa con el plano de la obra.</p>`;
 }
+const RULE_ICONS = ['wall', 'panel', 'ceiling', 'grid', 'building', 'ruler', 'box'];
+function ruleIcon(n) { return `<i class="ico i-${RULE_ICONS.includes(n) ? n : 'ruler'}"></i>`; }
 function plural(u, n) { if (n === 1 || /^(kg|m|m²|l)$/i.test(u)) return u; return /[aeiou]$/i.test(u) ? u + 's' : u + 'es'; }
 A.kRule = el => { S.view.kRule = el.dataset.id; S.view.kPanel = null; render(); };
 A.kModo = el => { S.view.kModo = el.dataset.m; render(); };
@@ -1220,7 +1222,7 @@ VIEWS.catalogo = () => {
   if (v.pTxt) { const r = searchProducts(v.pTxt, 500).map(p => p.id); ps = ps.filter(p => r.includes(p.id)); }
   const groups = {};
   ps.forEach(p => { (groups[p.cat] = groups[p.cat] || []).push(p); });
-  return `<div class="row between"><h1>📦 Catálogo</h1>${isAdmin() ? '<button class="btn sec" data-a="go" data-h="#/admin">Editar precios y productos</button>' : ''}</div>
+  return `<div class="row between"><h1><i class="ico i-box"></i> Catálogo</h1>${isAdmin() ? '<button class="btn sec" data-a="go" data-h="#/admin">Editar precios y productos</button>' : ''}</div>
     <div class="row" style="margin-bottom:10px"><div class="grow"><input type="search" placeholder="Buscar producto…" value="${esc(v.pTxt || '')}" data-i="pTxt"></div>
       <button class="btn ${v.pPR ? '' : 'sec'}" data-a="pPR"><img src="/dpp/assets/panel-rey.png" style="height:18px;border-radius:3px"> Solo Panel Rey</button></div>
     <div class="tabs"><button class="${!v.pCat ? 'on' : ''}" data-a="pCat" data-c="">Todo</button>${cats.map(c => `<button class="${v.pCat === c ? 'on' : ''}" data-a="pCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -1229,7 +1231,7 @@ VIEWS.catalogo = () => {
       ${groups[cat].map(p => `<tr><td class="small">${esc(p.sku)}</td><td><b>${esc(p.nombre)}</b>${p.desc ? `<div class="small muted">${esc(p.desc)}</div>` : ''}${p.activo === false ? ' <span class="badge rojo">inactivo</span>' : ''}</td>
         <td class="small">${esc(p.marca)}</td><td>${esc(p.unidad)}</td><td class="right nowrap"><b>${money(p.precio)}</b></td>
         ${isStaff() ? `<td class="right small">${p.precio ? fmt((p.precio - p.costo) / p.precio * 100, 1) + '%' : '—'}</td>` : ''}
-        <td class="nowrap"><button class="btn sm" data-a="pAdd" data-id="${p.id}">+ Cotizar</button> <a class="btn sm sec" target="_blank" title="Buscar ficha técnica en internet" href="https://www.google.com/search?q=${encodeURIComponent(p.marca + ' ' + p.nombre.replace(/·.*/, '') + ' ficha técnica')}">🔎</a></td></tr>`).join('')}
+        <td class="nowrap"><button class="btn sm" data-a="pAdd" data-id="${p.id}">+ Cotizar</button> <a class="btn sm sec" target="_blank" title="Buscar ficha técnica en internet" href="https://www.google.com/search?q=${encodeURIComponent(p.marca + ' ' + p.nombre.replace(/·.*/, '') + ' ficha técnica')}"><i class="ico i-search"></i></a></td></tr>`).join('')}
     </tbody></table></div></div>`).join('')}`;
 };
 A.pPR = () => { S.view.pPR = !S.view.pPR; render(); };
@@ -1242,9 +1244,9 @@ A.pAdd = el => { const p = DB.get('products', el.dataset.id); addToDraft(p, 1); 
    ========================================================= */
 VIEWS.admin = () => {
   const tab = S.view.aTab || 'catalogo';
-  const tabs = [['catalogo', '📦 Catálogo y precios'], ['reglas', '🧮 Reglas de cálculo'], ['fletes', '🚚 Fletes y zonas'], ['usuarios', '👔 Ejecutivos'], ['score', '⭐ Score y crédito'], ['empresa', '🏢 Empresa'], ['datos', '💾 Datos']];
+  const tabs = [['catalogo', '<i class="ico i-box"></i> Catálogo y precios'], ['reglas', '<i class="ico i-calc"></i> Reglas de cálculo'], ['fletes', '<i class="ico i-truck"></i> Fletes y zonas'], ['usuarios', '<i class="ico i-briefcase"></i> Ejecutivos'], ['score', '<i class="ico i-star"></i> Score y crédito'], ['empresa', '<i class="ico i-building"></i> Empresa'], ['datos', '<i class="ico i-save"></i> Datos']];
   const body = { catalogo: adminCatalogo, reglas: adminReglas, fletes: adminFletes, usuarios: adminUsuarios, score: adminScore, empresa: adminEmpresa, datos: adminDatos }[tab]();
-  return `<h1>⚙️ Administración</h1><div class="tabs">${tabs.map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-a="aTab" data-t="${k}">${t}</button>`).join('')}</div>${body}`;
+  return `<h1><i class="ico i-sliders"></i> Administración</h1><div class="tabs">${tabs.map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-a="aTab" data-t="${k}">${t}</button>`).join('')}</div>${body}`;
 };
 A.aTab = el => { S.view.aTab = el.dataset.t; render(); };
 
@@ -1255,14 +1257,14 @@ function adminCatalogo() {
   if (v.acCat) ps = ps.filter(p => p.cat === v.acCat);
   if (v.acTxt) { const t = norm(v.acTxt); ps = ps.filter(p => norm(p.sku + ' ' + p.nombre + ' ' + p.marca).includes(t)); }
   return `<div class="card">
-    <p class="small muted">⚠️ Los precios y costos cargados son <b>de ejemplo</b>. Captura los reales aquí o importa tu lista en CSV. Los cambios se guardan al salir de cada casilla.</p>
+    <p class="small muted"><i class="ico i-alert"></i> Los precios y costos cargados son <b>de ejemplo</b>. Captura los reales aquí o importa tu lista en CSV. Los cambios se guardan al salir de cada casilla.</p>
     <div class="row">
       <input type="search" placeholder="Buscar" value="${esc(v.acTxt || '')}" data-i="acTxt" style="max-width:260px">
       <select data-i="acCat" style="max-width:260px"><option value="">Todas las categorías</option>${cats.map(c => `<option ${v.acCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
       <button class="btn" data-a="prodEdit">+ Producto</button>
       <button class="btn sec" data-a="prodBulk">% Ajuste masivo</button>
-      <button class="btn sec" data-a="csvExport">⬇️ Exportar CSV</button>
-      <label class="btn sec">⬆️ Importar CSV<input type="file" accept=".csv,text/csv" hidden data-i="csvImport"></label>
+      <button class="btn sec" data-a="csvExport"><i class="ico i-download"></i> Exportar CSV</button>
+      <label class="btn sec"><i class="ico i-upload"></i> Importar CSV<input type="file" accept=".csv,text/csv" hidden data-i="csvImport"></label>
     </div></div>
     <div class="card tight tablewrap"><table class="t"><thead><tr><th>Clave</th><th>Producto</th><th>Unidad</th><th class="right">Precio</th><th class="right">Costo</th><th class="right">Margen</th><th class="right">Peso kg</th><th class="right">Contenido</th><th>Activo</th><th></th></tr></thead><tbody>
     ${ps.map(p => `<tr><td class="small">${esc(p.sku)}</td><td><b>${esc(p.nombre)}</b><div class="small muted">${esc(p.cat)} · ${esc(p.marca)}</div></td><td>${esc(p.unidad)}</td>
@@ -1272,7 +1274,7 @@ function adminCatalogo() {
       <td class="right"><input class="mini" type="number" step="any" value="${p.peso}" data-i="prodF" data-id="${p.id}" data-f="peso" style="width:70px"></td>
       <td class="right small">${p.contenido > 1 ? fmt(p.contenido, 2) + ' ' + esc(p.unidadBase) : '—'}</td>
       <td><input type="checkbox" ${p.activo !== false ? 'checked' : ''} data-i="prodAct" data-id="${p.id}" style="width:22px;height:22px"></td>
-      <td><button class="iconbtn" data-a="prodEdit" data-id="${p.id}">✏️</button></td></tr>`).join('')}
+      <td><button class="iconbtn" data-a="prodEdit" data-id="${p.id}"><i class="ico i-edit"></i></button></td></tr>`).join('')}
     </tbody></table></div><datalist id="dl-marcas">${marcas.map(m => `<option value="${esc(m)}">`).join('')}</datalist><datalist id="dl-cats">${cats.map(m => `<option value="${esc(m)}">`).join('')}</datalist>`;
 }
 I.acTxt = (el, e) => { if (e.type !== 'input') return; S.view.acTxt = el.value; clearTimeout(I._a); I._a = setTimeout(() => { render(); const i = $('[data-i=acTxt]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 350); };
@@ -1382,10 +1384,10 @@ function adminReglas() {
   const r = DB.get('rules', v.arRule) || rules[0];
   const skus = DB.all('products').map(p => `<option value="${esc(p.sku)}">${esc(p.nombre)}</option>`).join('');
   return `<div class="card"><p class="small muted">Aquí se alimenta la lógica de la calculadora: cuánto de cada material lleva <b>un metro cuadrado</b> de cada sistema. El renglón marcado como <b>panel</b> se calcula solo con los m² que cubre la hoja (caras ÷ m² por hoja).</p>
-    <div class="row">${rules.map(x => `<button class="btn ${r && x.id === r.id ? '' : 'sec'} sm" data-a="arSel" data-id="${x.id}">${x.icono || ''} ${esc(x.nombre)}</button>`).join('')}<button class="btn sm verde" data-a="arNew">+ Nuevo sistema</button></div></div>
+    <div class="row">${rules.map(x => `<button class="btn ${r && x.id === r.id ? '' : 'sec'} sm" data-a="arSel" data-id="${x.id}">${ruleIcon(x.icono)} ${esc(x.nombre)}</button>`).join('')}<button class="btn sm verde" data-a="arNew">+ Nuevo sistema</button></div></div>
     ${r ? `<div class="card"><div class="grid g4">
       <label class="f">Nombre<input type="text" value="${esc(r.nombre)}" data-i="arF" data-f="nombre"></label>
-      <label class="f">Ícono<input type="text" value="${esc(r.icono || '')}" data-i="arF" data-f="icono"></label>
+      <label class="f">Ícono<select data-i="arF" data-f="icono">${RULE_ICONS.map(k => `<option value="${k}" ${r.icono === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
       <label class="f">Desperdicio %<input type="number" value="${r.merma}" data-i="arF" data-f="merma"></label>
       <label class="f">Caras con panel<input type="number" value="${r.caras}" data-i="arF" data-f="caras"></label></div>
       <label class="f">Descripción<input type="text" value="${esc(r.desc)}" data-i="arF" data-f="desc"></label>
@@ -1397,12 +1399,12 @@ function adminReglas() {
         <td class="right">${it.tipo === 'panel' ? '<span class="small muted">automático</span>' : `<input class="mini" type="number" step="any" value="${it.factor}" data-i="arIt" data-idx="${i}" data-f="factor">`}</td>
         <td class="small">${p ? esc(it.tipo === 'panel' ? p.unidad : p.unidadBase || p.unidad) : ''}</td>
         <td><input type="text" value="${esc(it.nota || '')}" data-i="arIt" data-idx="${i}" data-f="nota"></td>
-        <td><button class="iconbtn" data-a="arDelIt" data-idx="${i}">✖</button></td></tr>`; }).join('')}
+        <td><button class="iconbtn" data-a="arDelIt" data-idx="${i}"><i class="ico i-x"></i></button></td></tr>`; }).join('')}
       </tbody></table></div>
       <div class="row" style="margin-top:10px"><button class="btn sm" data-a="arAddIt">+ Material</button><button class="btn sm rojo" style="margin-left:auto" data-a="arDel">Eliminar sistema</button></div></div>` : ''}`;
 }
 A.arSel = el => { S.view.arRule = el.dataset.id; render(); };
-A.arNew = () => { const r = { id: uid('r'), nombre: 'Nuevo sistema', icono: '📐', desc: '', merma: 5, caras: 1, items: [{ tipo: 'panel', sku: 'PR-REG12-48', nota: '' }] }; DB.put('rules', r); S.view.arRule = r.id; render(); };
+A.arNew = () => { const r = { id: uid('r'), nombre: 'Nuevo sistema', icono: 'ruler', desc: '', merma: 5, caras: 1, items: [{ tipo: 'panel', sku: 'PR-REG12-48', nota: '' }] }; DB.put('rules', r); S.view.arRule = r.id; render(); };
 I.arF = (el, e) => { if (e.type !== 'change') return; const r = DB.get('rules', S.view.arRule) || DB.all('rules')[0]; r[el.dataset.f] = el.type === 'number' ? Number(el.value) || 0 : el.value; DB.put('rules', r); toast('Guardado', 'ok'); };
 I.arIt = (el, e) => {
   if (e.type !== 'change') return;
@@ -1433,9 +1435,9 @@ function adminFletes() {
       <td class="right"><input class="mini" type="number" step="any" value="${v.costoKm}" data-i="vehF" data-id="${v.id}" data-f="costoKm"></td>
       <td class="right"><input class="mini" type="number" step="any" value="${v.salida}" data-i="vehF" data-id="${v.id}" data-f="salida"></td>
       <td><input type="checkbox" ${v.activo !== false ? 'checked' : ''} data-i="vehF" data-id="${v.id}" data-f="activo" style="width:22px;height:22px"></td>
-      <td><button class="iconbtn" data-a="vehDel" data-id="${v.id}">✖</button></td></tr>`).join('')}
+      <td><button class="iconbtn" data-a="vehDel" data-id="${v.id}"><i class="ico i-x"></i></button></td></tr>`).join('')}
     </tbody></table></div><button class="btn sm" data-a="vehAdd" style="margin-top:8px">+ Vehículo</button></div>
-  <div class="card"><h2>🧪 Simulador de flete</h2><div class="row">
+  <div class="card"><h2><i class="ico i-beaker"></i> Simulador de flete</h2><div class="row">
     <label class="f grow">Peso kg<input type="number" value="${sim.kg}" data-i="fSim" data-f="kg"></label>
     <label class="f grow">Zona<select data-i="fSim" data-f="zona">${DB.all('zones').map(x => `<option value="${x.id}" ${x.id === sim.zona ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label></div>
     <p style="font-size:1.15em">${fmt(km, 1)} km → <b>${esc(fl.vehiculo)}</b>${fl.viajes > 1 ? ' × ' + fl.viajes + ' viajes' : ''} · Costo <b>${money(fl.costo)}</b> · Se cobra <b>${money(fl.costo * (1 + (Number(s.margenFlete) || 0) / 100))}</b></p></div>
@@ -1446,7 +1448,7 @@ function adminFletes() {
       <td><input class="mini" type="number" step="any" value="${z.lat}" data-i="zonF" data-id="${z.id}" data-f="lat" style="width:110px"></td>
       <td><input class="mini" type="number" step="any" value="${z.lng}" data-i="zonF" data-id="${z.id}" data-f="lng" style="width:110px"></td>
       <td class="right">${DB.all('clients').filter(c => c.zonaId === z.id).length}</td>
-      <td><button class="iconbtn" data-a="zonDel" data-id="${z.id}">✖</button></td></tr>`).join('')}</tbody></table></div>
+      <td><button class="iconbtn" data-a="zonDel" data-id="${z.id}"><i class="ico i-x"></i></button></td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:8px"><button class="btn sm" data-a="zonAdd">+ Zona</button><button class="btn sm sec" data-a="zonReasign">Recalcular zona de todos los clientes</button></div></div>`;
 }
 I.setF = (el, e) => { if (e.type !== 'change') return; DB.S[el.dataset.f] = el.type === 'number' ? Number(el.value) : el.value; DB.saveSettings(); invalidate(); toast('Guardado', 'ok'); };
@@ -1472,7 +1474,7 @@ function adminUsuarios() {
     ${us.map(u => `<tr><td><b>${esc(u.nombre)}</b><div class="small muted">${esc(u.tel || '')}</div></td><td>${esc(u.usuario)}</td><td>${u.rol}</td>
       <td class="small">${(u.zonas || []).map(z => `<span class="dot" style="background:${zoneColor(z)}"></span> ${esc(zoneName(z).split('(')[0])}`).join('<br>')}</td>
       <td class="right">${money0(u.meta)}</td><td class="right">${DB.all('clients').filter(c => c.ejecutivoId === u.id).length}</td>
-      <td>${u.activo !== false ? '✅' : '—'}</td><td><button class="iconbtn" data-a="usrEdit" data-id="${u.id}">✏️</button></td></tr>`).join('')}
+      <td>${u.activo !== false ? '<i class="ico i-check"></i>' : '—'}</td><td><button class="iconbtn" data-a="usrEdit" data-id="${u.id}"><i class="ico i-edit"></i></button></td></tr>`).join('')}
     </tbody></table></div></div>
     <div class="card"><h2>Reasignar cartera</h2><div class="row">
       <select id="ra-de" style="flex:1">${us.filter(u => u.rol === 'ejecutivo').map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('')}</select><span>→</span>
@@ -1558,9 +1560,9 @@ I.setT = (el, e) => { if (e.type !== 'change') return; DB.S[el.dataset.f] = el.v
 function adminDatos() {
   const s = DB.S, hasDemo = DB.all('users').some(u => u.demo) || DB.all('clients').some(c => c.demo);
   return `<div class="card"><h2>Respaldo</h2><p class="small muted">Descarga todo (catálogo, clientes, cotizaciones, configuración) en un archivo. Guárdalo seguido.</p>
-    <div class="row"><button class="btn" data-a="bkExport">⬇️ Descargar respaldo</button><label class="btn sec">⬆️ Restaurar respaldo<input type="file" accept=".json" hidden data-i="bkImport"></label></div></div>
+    <div class="row"><button class="btn" data-a="bkExport"><i class="ico i-download"></i> Descargar respaldo</button><label class="btn sec"><i class="ico i-upload"></i> Restaurar respaldo<input type="file" accept=".json" hidden data-i="bkImport"></label></div></div>
   <div class="card"><h2>Servidor compartido (Supabase)</h2>
-    <p class="small muted">${DB.supa ? '✅ Conectado. Los cambios se comparten entre equipos.' : '⚪ Sin servidor: los datos viven solo en este navegador.'} Para que todos (Mac, PC, Android, iPhone) vean lo mismo, crea un proyecto gratis en supabase.com, ejecuta este SQL y pega la URL y la llave pública.</p>
+    <p class="small muted">${DB.supa ? '<i class="ico i-check"></i> Conectado. Los cambios se comparten entre equipos.' : ' Sin servidor: los datos viven solo en este navegador.'} Para que todos (Mac, PC, Android, iPhone) vean lo mismo, crea un proyecto gratis en supabase.com, ejecuta este SQL y pega la URL y la llave pública.</p>
     <pre style="background:#0f1b2a;color:#cfe3ff;padding:12px;border-radius:10px;overflow:auto;font-size:12px">create table if not exists dpp_records (
   col text not null, id text not null, data jsonb not null default '{}',
   updated_at bigint not null default 0, deleted boolean not null default false,
@@ -1568,9 +1570,9 @@ function adminDatos() {
 alter table dpp_records enable row level security;
 create policy "dpp acceso" on dpp_records for all using (true) with check (true);</pre>
     <div class="grid g2"><label class="f">URL<input id="sv-url" type="text" value="${esc(s.supaUrl)}"></label><label class="f">Llave pública (anon)<input id="sv-key" type="text" value="${esc(s.supaKey)}"></label></div>
-    <div class="row"><button class="btn" data-a="srvSave">Guardar y sincronizar</button>${DB.supa ? '<button class="btn sec" data-a="syncNow">🔄 Sincronizar ahora</button>' : ''}</div></div>
+    <div class="row"><button class="btn" data-a="srvSave">Guardar y sincronizar</button>${DB.supa ? '<button class="btn sec" data-a="syncNow"><i class="ico i-sync"></i> Sincronizar ahora</button>' : ''}</div></div>
   <div class="card"><h2>Datos de ejemplo</h2>
-    ${hasDemo ? `<p class="small muted">La app trae ejecutivos, clientes y cotizaciones de prueba para que la conozcas. Bórralos cuando empieces a usarla de verdad (se conservan catálogo, reglas, zonas y configuración).</p><button class="btn rojo" data-a="demoClear">🧹 Borrar datos de ejemplo</button>` : '<p class="muted">No hay datos de ejemplo.</p>'}
+    ${hasDemo ? `<p class="small muted">La app trae ejecutivos, clientes y cotizaciones de prueba para que la conozcas. Bórralos cuando empieces a usarla de verdad (se conservan catálogo, reglas, zonas y configuración).</p><button class="btn rojo" data-a="demoClear"><i class="ico i-trash"></i> Borrar datos de ejemplo</button>` : '<p class="muted">No hay datos de ejemplo.</p>'}
     <button class="btn sec" data-a="demoReset" style="margin-left:8px">↺ Reiniciar todo de fábrica</button></div>`;
 }
 A.bkExport = () => {
