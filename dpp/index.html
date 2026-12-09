@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DPP · Cotizador y CRM</title>
+<meta name="theme-color" content="#0A5A9C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DPP">
+<link rel="manifest" href="/dpp/manifest.json">
+<link rel="icon" href="/dpp/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/dpp/assets/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/dpp/styles.css">
+</head>
+<body>
+<div id="app"><div class="boot"><img src="/dpp/assets/dpp-logo.png" alt="DPP"><p>Cargando…</p></div></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/dpp/data.js"></script>
+<script src="/dpp/core.js"></script>
+<script src="/dpp/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/dpp/sw.js', { scope: '/dpp/' }).catch(() => {}));
+}
+</script>
+</body>
+</html>

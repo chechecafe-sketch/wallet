@@ -18,6 +18,26 @@
       "dest": "/manifest.json"
     },
     {
+      "src": "/dpp/sw.js",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Service-Worker-Allowed": "/dpp/"
+      },
+      "dest": "/dpp/sw.js"
+    },
+    {
+      "src": "/dpp/?",
+      "dest": "/dpp/index.html"
+    },
+    {
+      "src": "/dpp/(.+\\.(?:js|css|json|png|jpg|webp|ico|svg))",
+      "dest": "/dpp/$1"
+    },
+    {
+      "src": "/dpp/(.*)",
+      "dest": "/dpp/index.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }

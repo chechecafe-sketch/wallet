@@ -1,0 +1,16 @@
+{
+  "name": "DPP · Cotizador y CRM",
+  "short_name": "DPP",
+  "description": "Cotizador rápido, CRM, rutas y calculadora de material para DPP – Distribuidora de Plafones y Paneles de Yeso",
+  "start_url": "/dpp/",
+  "scope": "/dpp/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0A5A9C",
+  "lang": "es",
+  "icons": [
+    { "src": "/dpp/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/dpp/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "categories": ["business", "productivity"]
+}
