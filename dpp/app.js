@@ -484,25 +484,27 @@ A.cotAdd = el => {
 I.cotCliente = el => {
   const v = el.value;
   const c = DB.all('clients').find(x => cliLabel(x) === v);
-  if (c) { S.draft.clienteId = c.id; $('#cot-cliinfo').innerHTML = cliInfo(c); renderTotals(); }
+  if (c && c.id !== S.draft.clienteId) { S.draft.clienteId = c.id; $('#cot-cliinfo').innerHTML = cliInfo(c); renderTotals(); }
 };
 I.lineQty = (el, e) => {
+  if (e.type !== 'input') return;
   const i = +el.dataset.idx, it = S.draft.items[i]; if (!it) return;
   it.qty = Math.max(0, Number(el.value) || 0);
   $('#imp-' + i).innerHTML = `<b>${money(it.qty * it.precio)}</b>`; renderTotals();
 };
-I.linePrice = el => {
+I.linePrice = (el, e) => {
+  if (e.type !== 'input') return;
   const i = +el.dataset.idx, it = S.draft.items[i]; if (!it) return;
   it.precio = Math.max(0, Number(el.value) || 0);
   el.style.borderColor = it.costo && it.precio < it.costo ? 'var(--rojo)' : '';
   $('#imp-' + i).innerHTML = `<b>${money(it.qty * it.precio)}</b>`; renderTotals();
 };
 A.lineDel = el => { S.draft.items.splice(+el.dataset.idx, 1); renderLines(); renderTotals(); };
-I.cotDesc = el => { if (el.type === 'number') { S.draft.descuento = Math.min(100, Math.max(0, Number(el.value) || 0)); clearTimeout(I._t); I._t = setTimeout(renderTotals, 400); } };
+I.cotDesc = (el, e) => { if (e.type === 'input') { S.draft.descuento = Math.min(100, Math.max(0, Number(el.value) || 0)); clearTimeout(I._t); I._t = setTimeout(renderTotals, 400); } };
 I.cotFleteModo = (el, e) => { if (e.type !== 'change') return; S.draft.flete = Object.assign({}, S.draft.flete, { modo: el.value }); renderTotals(); };
-I.cotFleteManual = el => { S.draft.flete.manual = Number(el.value) || 0; clearTimeout(I._t); I._t = setTimeout(renderTotals, 500); };
+I.cotFleteManual = (el, e) => { if (e.type !== 'input') return; S.draft.flete.manual = Number(el.value) || 0; clearTimeout(I._t); I._t = setTimeout(renderTotals, 500); };
 I.cotRecoge = (el, e) => { if (e.type !== 'change') return; S.draft.recoge = el.checked; renderTotals(); };
-I.cotNotas = el => { S.draft.notas = el.value; };
+I.cotNotas = (el, e) => { S.draft.notas = el.value; };
 A.cotVaciar = () => { if (confirm('¿Quitar todos los productos?')) { S.draft.items = []; render(); } };
 A.cotNueva = () => { S.draft = newDraft(); render(); };
 function saveDraft(silent) {
@@ -1201,7 +1203,7 @@ function ruleIcon(n) { return `<i class="ico i-${RULE_ICONS.includes(n) ? n : 'r
 function plural(u, n) { if (n === 1 || /^(kg|m|m²|l)$/i.test(u)) return u; return /[aeiou]$/i.test(u) ? u + 's' : u + 'es'; }
 A.kRule = el => { S.view.kRule = el.dataset.id; S.view.kPanel = null; render(); };
 A.kModo = el => { S.view.kModo = el.dataset.m; render(); };
-I.kVal = el => { S.view[el.dataset.k] = el.value; drawCalc(); };
+I.kVal = (el, e) => { if (e.type !== 'input') return; S.view[el.dataset.k] = el.value; drawCalc(); };
 I.kPanel = (el, e) => { if (e.type !== 'change') return; S.view.kPanel = el.value; drawCalc(); };
 A.kAgregar = () => {
   const res = S.view.kRes || []; if (!res.length) return;
